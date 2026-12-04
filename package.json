@@ -1,0 +1,14 @@
+{
+  "name": "las-olas-yacht-management",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py",
+    "check": "python3 scripts/check-site.py",
+    "test:unit": "node --test tests/pricing-engine.test.mjs tests/copy-audit.test.mjs",
+    "test:e2e": "playwright test",
+    "test": "python3 build.py && python3 scripts/check-site.py && node --test tests/pricing-engine.test.mjs tests/copy-audit.test.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}

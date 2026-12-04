@@ -2,12 +2,13 @@
 
 Public desktop and mobile design preview: https://grandpajackai.github.io/las-olas-yacht-management/
 
-This static review site uses original editorial copy, a deep teal / ivory / gold visual system, self-hosted fonts, and a scroll-driven yacht journey. It contains 23 main pages, a custom 404, service and program detail pages, a journal, and an inquiry brief generator.
+This static review site uses original editorial copy, a deep teal / ivory / gold visual system, self-hosted fonts, and a scroll-driven yacht journey. It contains the service pages, one basic management program priced per linear foot, a vessel estimate, a journal, and an inquiry brief generator.
 
 ## Editing and publishing
 
 - `build.py` generates HTML, metadata, the sitemap, and robots.txt into `docs/`.
-- `content.json` holds service and proposed management program content.
+- `content.json` holds service copy and the owner placeholders.
+- `pricing.json` is the only source for brackets, rates, hours, included care, and demo add-on prices. `build.py` copies it to `docs/pricing.json` for the client portal.
 - `journal.json` holds the ownership articles.
 - `docs/assets/site.css` and `docs/assets/site.js` contain the visual system and interactions. Edit these files directly; the generator preserves them.
 - GitHub Pages publishes `main` → `/docs`. Push regenerated pages after changes.
@@ -16,7 +17,11 @@ This static review site uses original editorial copy, a deep teal / ivory / gold
 python3 build.py
 python3 scripts/check-site.py
 node --check docs/assets/site.js
+node --test tests/pricing-engine.test.mjs tests/copy-audit.test.mjs
+npx playwright test
 ```
+
+Figures marked on the site still need Las Olas to confirm them. The running list is `NEEDS-LAS-OLAS-CONFIRMATION.md`.
 
 The default site URL includes the GitHub repository prefix. To prepare a different domain, set `SITE_URL` when running the generator. `REVIEW_PREVIEW=0` removes the preview's search-engine noindex setting for a confirmed production launch. Public review does not require sign-in; noindex is a search-engine instruction, not access control.
 

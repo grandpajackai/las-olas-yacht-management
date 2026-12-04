@@ -371,6 +371,321 @@
     if (submit instanceof HTMLButtonElement) submit.disabled = false;
   }
 
+  function setupEstimate() {
+    const app = document.getElementById('estimate-app');
+    const engine = globalThis.LasOlasPricing;
+    const dataNode = document.getElementById('pricing-data');
+    if (!app || !engine || !dataNode) return;
+
+    let pricing;
+    try { pricing = JSON.parse(dataNode.textContent || ''); }
+    catch (error) { return; }
+
+    const { quote, formatUSD } = engine;
+    const nameInput = document.getElementById('vessel-name');
+    const lengthInput = document.getElementById('vessel-length');
+    const heading = document.getElementById('estimate-heading');
+    const total = document.getElementById('estimate-total');
+    const message = document.getElementById('estimate-message');
+    const bracketEl = document.getElementById('estimate-bracket');
+    const formula = document.getElementById('estimate-formula');
+    const hours = document.getElementById('estimate-hours');
+    const hoursFlag = document.getElementById('estimate-hours-flag');
+    const unit = document.getElementById('estimate-unit');
+    const linesEl = document.getElementById('estimate-lines');
+    const live = document.getElementById('estimate-live');
+    const summaryBox = document.getElementById('estimate-summary');
+    const downloadBtn = document.getElementById('download-estimate');
+    const copyBtn = document.getElementById('copy-estimate');
+    const copyStatus = document.getElementById('estimate-copy-status');
+    const hint = document.getElementById('drop-hint');
+    const drop = document.getElementById('estimate-drop');
+    const selectedBox = document.getElementById('estimate-selected');
+    const availableBox = document.getElementById('estimate-available');
+    const dockName = app.querySelector('[data-dock-name]');
+    const dockTotal = app.querySelector('[data-dock-total]');
+    if (!nameInput || !lengthInput || !total || !drop || !selectedBox || !availableBox) return;
+
+    const qty = new Map((pricing.addons || []).map(addon => [addon.id, 0]));
+
+    function cleanName(raw) {
+      return String(raw || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    }
+
+    function maxFor(addon) {
+      if (Number.isInteger(addon.maxQuantity)) return addon.maxQuantity;
+      const fallback = pricing.addonDefaults && pricing.addonDefaults.maxQuantity;
+      return Number.isInteger(fallback) ? fallback : 8;
+    }
+
+    function selections() {
+      return (pricing.addons || []).map(addon => ({ id: addon.id, quantity: qty.get(addon.id) || 0 }));
+    }
+
+    function current() {
+      return { name: cleanName(nameInput.value), result: quote(pricing, lengthInput.value, selections()) };
+    }
+
+    function summaryText(name, result) {
+      const lines = [
+        'LAS OLAS YACHT MANAGEMENT',
+        'VESSEL ESTIMATE',
+        'Prepared in this browser. Nothing has been sent.',
+        '',
+        'Vessel: ' + (name || 'Not named'),
+        'Length: ' + (result.lengthLabel || 'Not entered'),
+        'Program: ' + ((pricing.program && pricing.program.name) || 'Basic management')
+      ];
+      if (result.kind === 'priced') {
+        lines.push(
+          'Bracket: ' + result.bracketLabel,
+          'Rate: ' + formatUSD(result.rateCentsPerFoot) + ' per ft',
+          'Basic management before add-ons: ' + formatUSD(result.programCents),
+          'Monthly estimate: ' + formatUSD(result.totalCents),
+          'System-check hours: ' + result.hours + ' per month' + (result.hoursStatus === 'placeholder' ? ' (demo figure — needs Las Olas confirmation)' : '')
+        );
+      } else if (result.kind === 'custom') {
+        lines.push('Result: Custom quote', result.message);
+      } else {
+        lines.push('Result: ' + result.message);
+      }
+      if (result.lines.length) {
+        lines.push('', 'Add-ons:');
+        result.lines.forEach(line => {
+          lines.push(result.kind === 'priced'
+            ? line.name + ' × ' + line.quantity + ': ' + formatUSD(line.demoCents) + ' (demo price — needs Las Olas confirmation)'
+            : line.name + ' × ' + line.quantity + ': noted, not added to a total');
+        });
+      }
+      lines.push('', (pricing.priceBasis && pricing.priceBasis.pageNote) || '', (pricing.bracketConflict && pricing.bracketConflict.pageNote) || '', (pricing.notices && pricing.notices.offer) || '');
+      return lines.join('\n');
+    }
+
+    function placeCards() {
+      let any = false;
+      (pricing.addons || []).forEach(addon => {
+        const card = app.querySelector('.addon-card[data-addon-id="' + CSS.escape(addon.id) + '"]');
+        if (!card) return;
+        const quantity = qty.get(addon.id) || 0;
+        if (quantity > 0) any = true;
+        const parent = quantity > 0 ? selectedBox : availableBox;
+        if (card.parentElement !== parent) parent.appendChild(card);
+        card.classList.toggle('is-selected', quantity > 0);
+        const qtyNode = card.querySelector('[data-qty]');
+        if (qtyNode) qtyNode.textContent = String(quantity);
+        const minus = card.querySelector('.addon-minus');
+        const plus = card.querySelector('.addon-plus');
+        const maximum = maxFor(addon);
+        if (minus) minus.disabled = quantity === 0;
+        if (plus) plus.disabled = quantity >= maximum;
+      });
+      if (hint) hint.hidden = any;
+    }
+
+    function render() {
+      const state = current();
+      const result = state.result;
+      const name = state.name;
+      if (heading) heading.textContent = name ? 'Estimate for ' + name : 'Monthly estimate';
+      total.dataset.estimateKind = result.kind;
+      if (result.kind === 'priced') {
+        total.textContent = formatUSD(result.totalCents);
+        total.classList.remove('is-words');
+      } else {
+        total.textContent = result.kind === 'custom' ? 'Custom quote' : (result.kind === 'invalid' ? 'Check the length' : 'Add a length');
+        total.classList.add('is-words');
+      }
+      if (message) message.textContent = result.message || '';
+      if (bracketEl) bracketEl.textContent = (result.kind === 'priced' || result.kind === 'custom') ? (result.bracketLabel || '') : '';
+      if (formula) formula.textContent = result.kind === 'priced' ? result.lengthLabel + ' × ' + formatUSD(result.rateCentsPerFoot) + ' per ft' : '';
+      if (unit) unit.textContent = result.kind === 'priced' ? 'Per month — if this per-foot rate is a monthly fee' : '';
+      if (hours) {
+        if (result.kind === 'priced') {
+          hours.textContent = (result.hoursStatus === 'placeholder' ? 'Demo figure · ' : '') + result.hours + ' system-check hours / month';
+        } else if (result.kind === 'custom') hours.textContent = 'Hours are part of the custom quote';
+        else hours.textContent = '';
+      }
+      if (hoursFlag) hoursFlag.hidden = !(result.kind === 'priced' && result.hoursStatus === 'placeholder');
+      if (linesEl) {
+        linesEl.replaceChildren();
+        result.lines.forEach(line => {
+          const item = document.createElement('li');
+          item.textContent = result.kind === 'priced'
+            ? line.name + ' × ' + line.quantity + ' — ' + formatUSD(line.demoCents)
+            : line.name + ' × ' + line.quantity + ' — noted, not added to a total';
+          linesEl.appendChild(item);
+        });
+      }
+      app.querySelectorAll('.bracket-chip').forEach(chip => {
+        chip.classList.toggle('is-current', Boolean(result.bracketId) && chip.dataset.bracketId === result.bracketId);
+      });
+      lengthInput.setAttribute('aria-invalid', result.kind === 'invalid' ? 'true' : 'false');
+      const ready = result.kind === 'priced' || result.kind === 'custom';
+      if (downloadBtn) downloadBtn.disabled = !ready;
+      if (copyBtn) copyBtn.disabled = !ready;
+      if (summaryBox) summaryBox.value = ready ? summaryText(name, result) : '';
+      if (dockName && heading) dockName.textContent = heading.textContent;
+      if (dockTotal) {
+        dockTotal.textContent = total.textContent;
+        dockTotal.classList.toggle('is-words', total.classList.contains('is-words'));
+      }
+      if (live) {
+        if (result.kind === 'priced') {
+          live.textContent = (name ? 'Estimate for ' + name + '. ' : 'Monthly estimate. ') + result.bracketLabel + '. ' + formatUSD(result.totalCents) + ' per month. ' + result.hours + ' system-check hours.' + (result.hoursStatus === 'placeholder' ? ' Hours are a demo figure and need Las Olas confirmation.' : '');
+        } else live.textContent = result.message || total.textContent;
+      }
+    }
+
+    function bump(id, delta) {
+      const addon = (pricing.addons || []).find(item => item.id === id);
+      if (!addon) return;
+      const maximum = maxFor(addon);
+      const previous = qty.get(id) || 0;
+      const next = Math.min(maximum, Math.max(0, previous + delta));
+      if (next === previous) {
+        if (delta > 0 && live) live.textContent = 'Demo cap of ' + maximum + ' for ' + addon.name + '. That cap is not a Las Olas rule.';
+        return;
+      }
+      qty.set(id, next);
+      placeCards();
+      render();
+    }
+
+    function beginPointerDrag(event, id, markDrag) {
+      if (event.button !== undefined && event.button !== 0) return;
+      const pointerId = event.pointerId;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const threshold = event.pointerType === 'touch' ? 16 : 8;
+      const target = event.currentTarget;
+      const addon = (pricing.addons || []).find(item => item.id === id);
+      let active = false;
+      let ghost = null;
+      target.setPointerCapture(pointerId);
+
+      function pointInDrop(x, y) {
+        const rect = drop.getBoundingClientRect();
+        return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      }
+
+      function move(moveEvent) {
+        if (moveEvent.pointerId !== pointerId) return;
+        const distance = Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY);
+        if (!active) {
+          if (distance < threshold) return;
+          active = true;
+          markDrag();
+          ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.textContent = addon ? addon.name : 'Add-on';
+          document.body.appendChild(ghost);
+          drop.classList.add('is-armed');
+        }
+        ghost.style.left = moveEvent.clientX + 'px';
+        ghost.style.top = moveEvent.clientY + 'px';
+        drop.classList.toggle('is-hot', pointInDrop(moveEvent.clientX, moveEvent.clientY));
+      }
+
+      function finish(endEvent) {
+        if (endEvent.pointerId !== pointerId) return;
+        target.removeEventListener('pointermove', move);
+        target.removeEventListener('pointerup', finish);
+        target.removeEventListener('pointercancel', finish);
+        if (active) {
+          if (pointInDrop(endEvent.clientX, endEvent.clientY)) bump(id, 1);
+          if (ghost) ghost.remove();
+          drop.classList.remove('is-armed', 'is-hot');
+        }
+      }
+
+      target.addEventListener('pointermove', move);
+      target.addEventListener('pointerup', finish);
+      target.addEventListener('pointercancel', finish);
+    }
+
+    app.querySelectorAll('.addon-card').forEach(card => {
+      const id = card.dataset.addonId;
+      const grip = card.querySelector('.addon-grip');
+      const minus = card.querySelector('.addon-minus');
+      const plus = card.querySelector('.addon-plus');
+      let suppressClick = false;
+      if (plus) plus.addEventListener('click', event => { event.stopPropagation(); bump(id, 1); });
+      if (minus) minus.addEventListener('click', event => { event.stopPropagation(); bump(id, -1); });
+      card.addEventListener('click', event => {
+        if (suppressClick) { suppressClick = false; return; }
+        if (event.target.closest('.addon-minus, .addon-plus, .addon-grip')) return;
+        bump(id, 1);
+      });
+      if (grip) {
+        grip.addEventListener('click', event => {
+          event.stopPropagation();
+          if (suppressClick) { suppressClick = false; return; }
+          bump(id, 1);
+        });
+        grip.addEventListener('pointerdown', event => beginPointerDrag(event, id, () => { suppressClick = true; }));
+      }
+      card.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        if (event.target.closest('.addon-minus, .addon-plus, .addon-grip')) return;
+        beginPointerDrag(event, id, () => { suppressClick = true; });
+      });
+    });
+
+    nameInput.addEventListener('input', render);
+    lengthInput.addEventListener('input', render);
+    app.querySelectorAll('[data-try]').forEach(button => {
+      button.addEventListener('click', () => {
+        lengthInput.value = button.getAttribute('data-try') || '';
+        lengthInput.focus();
+        render();
+      });
+    });
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', () => {
+        const state = current();
+        if (state.result.kind !== 'priced' && state.result.kind !== 'custom') return;
+        const blobUrl = URL.createObjectURL(new Blob([summaryText(state.name, state.result)], { type: 'text/plain;charset=utf-8' }));
+        const anchor = document.createElement('a');
+        anchor.href = blobUrl;
+        anchor.download = 'las-olas-estimate.txt';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const state = current();
+        if (state.result.kind !== 'priced' && state.result.kind !== 'custom') return;
+        const text = summaryText(state.name, state.result);
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (error) { copied = false; }
+        if (!copied) {
+          const temporary = document.createElement('textarea');
+          temporary.value = text;
+          temporary.setAttribute('readonly', '');
+          temporary.style.cssText = 'position:fixed;left:-9999px;top:0';
+          document.body.appendChild(temporary);
+          temporary.select();
+          try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+          temporary.remove();
+        }
+        if (copyStatus) copyStatus.textContent = copied ? 'Estimate copied. Nothing was sent.' : 'Copy is unavailable. Use Download estimate.';
+      });
+    }
+
+    placeCards();
+    render();
+  }
+
   function initialize() {
     setupStickyHeader();
     setupMenu();
@@ -378,6 +693,7 @@
     setupJourney();
     setupReveals();
     setupInquiry();
+    setupEstimate();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
   else initialize();

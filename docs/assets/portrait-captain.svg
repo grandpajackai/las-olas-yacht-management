@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#04262d"/>
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="#cbb58a" stroke-width="1"/>
+  <rect x="44" y="44" width="712" height="912" fill="none" stroke="#cbb58a" stroke-opacity=".35"/>
+  <circle cx="400" cy="340" r="118" fill="none" stroke="#cbb58a" stroke-width="1.25"/>
+  <circle cx="400" cy="340" r="78" fill="none" stroke="#cbb58a" stroke-opacity=".7"/>
+  <circle cx="400" cy="340" r="7" fill="#cbb58a"/>
+  <path d="M400 222v236M282 340h236" fill="none" stroke="#cbb58a" stroke-opacity=".8" stroke-width="1"/>
+  <g transform="rotate(-16 400 560)">
+    <rect x="145" y="528" width="510" height="64" fill="#cbb58a"/>
+    <text x="400" y="570" text-anchor="middle" fill="#04262d" font-family="Georgia, Times, serif" font-size="28" letter-spacing="5">DEMO PLACEHOLDER</text>
+  </g>
+  <text x="400" y="690" text-anchor="middle" fill="#f7f5ef" font-family="Georgia, Times, serif" font-size="64" letter-spacing="10">PHOTO</text>
+  <text x="400" y="762" text-anchor="middle" fill="#f7f5ef" font-family="Georgia, Times, serif" font-size="64" letter-spacing="10">NEEDED</text>
+  <text x="400" y="860" text-anchor="middle" fill="#cbb58a" font-family="Arial, Helvetica, sans-serif" font-size="15" letter-spacing="6">CAPTAIN · NOT A PHOTOGRAPH</text>
+  <text x="400" y="910" text-anchor="middle" fill="#e7dcc4" font-family="Arial, Helvetica, sans-serif" font-size="13" letter-spacing="2">NEEDS LAS OLAS CONFIRMATION</text>
+</svg>
