@@ -127,62 +127,24 @@
       ]
     }
   ],
-  "programs": [
+  "owners": [
     {
-      "slug": "essential-care",
-      "name": "Essential Care",
-      "tagline": "A considered foundation for time well spent.",
-      "description": "A focused starting point for everyday vessel upkeep. Combine essential cleaning and routine checks in a schedule tailored to your yacht, with additional services discussed whenever your plans call for them.",
-      "items": [
-        "Basic exterior washdowns, typically every two weeks",
-        "Interior detailing, typically monthly",
-        "Scheduled sea strainer attention",
-        "Monthly systems review and machinery start-up planning",
-        "Additional care arranged around individual requirements"
-      ],
-      "ideal": "Owners who want practical support while remaining closely involved with their yacht."
+      "role": "Captain",
+      "name": "Captain",
+      "portrait": "/assets/portrait-captain.svg",
+      "width": 800,
+      "height": 1000,
+      "alt": "Placeholder portrait for the captain. Photograph to come.",
+      "caption": "Name and photograph to come."
     },
     {
-      "slug": "coastal-care",
-      "name": "Coastal Care",
-      "tagline": "More attention. A more effortless arrival aboard.",
-      "description": "A balanced approach for owners who want a more complete rhythm of care. Detailed cleaning, systems attention and service coordination come together around a proposed fortnightly schedule, adjusted to vessel needs.",
-      "items": [
-        "Detailed exterior cleaning and glass care, typically fortnightly",
-        "Interior refreshes, monthly detailing and laundry coordination",
-        "Fluid, strainer, seacock and systems check planning",
-        "Repair and warranty service scheduling",
-        "Pre-departure preparation and optional yard project oversight"
-      ],
-      "ideal": "Regular boaters seeking consistent upkeep and coordinated support between their days aboard."
-    },
-    {
-      "slug": "complete-management",
-      "name": "Complete Management",
-      "tagline": "The whole yacht, thoughtfully brought into focus.",
-      "description": "A comprehensive framework that connects presentation, technical upkeep and ownership logistics. A proposed weekly care rhythm supports your yacht, while service records, project coordination and departure planning keep the wider picture clear.",
-      "items": [
-        "Weekly exterior and interior care planning, with finish preservation",
-        "Routine machinery, fluid, strainer and onboard systems attention",
-        "Service records, hour logs and maintenance scheduling",
-        "Shipyard projects, parts, fuel, pump-out and documentation coordination",
-        "Provisioning, concierge, berth checks and pre-departure preparation"
-      ],
-      "ideal": "Owners seeking one coordinated plan for the many details of yacht ownership."
-    },
-    {
-      "slug": "sportfish-care",
-      "name": "Sportfish Care",
-      "tagline": "Purposeful care for the next offshore day.",
-      "description": "Care shaped for center consoles and sportfishing yachts, where condition and practical readiness matter together. Build a program around regular cleaning, machinery attention, underwater care and the demands of your fishing calendar.",
-      "items": [
-        "Weekly exterior care planning, including cushions, metal and glass",
-        "Interior refreshes, refrigeration care and departure preparation",
-        "Machinery checks, systems review and service records",
-        "Scheduled bottom cleaning and fishing equipment attention",
-        "Fuel, supplies, maintenance and yard project coordination"
-      ],
-      "ideal": "Fishing-focused owners who want care aligned with their vessel and offshore plans."
+      "role": "Mechanic",
+      "name": "Mechanic",
+      "portrait": "/assets/portrait-mechanic.svg",
+      "width": 800,
+      "height": 1000,
+      "alt": "Placeholder portrait for the mechanic. Photograph to come.",
+      "caption": "Name and photograph to come."
     }
   ]
 }
