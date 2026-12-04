@@ -405,6 +405,23 @@
     const dockTotal = app.querySelector('[data-dock-total]');
     if (!nameInput || !lengthInput || !total || !drop || !selectedBox || !availableBox) return;
 
+    const dock = app.querySelector('.estimate-dock');
+    const header = document.querySelector('.site-header');
+    function syncEstimateChrome() {
+      const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 96;
+      const dockVisible = dock && getComputedStyle(dock).display !== 'none' && dock.getBoundingClientRect().height > 0;
+      const dockHeight = dockVisible ? Math.ceil(dock.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty('--site-header-clearance', (headerHeight + 24) + 'px');
+      document.documentElement.style.setProperty('--estimate-dock-space', dockHeight + 'px');
+    }
+    syncEstimateChrome();
+    window.addEventListener('resize', syncEstimateChrome);
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(syncEstimateChrome);
+      if (header) observer.observe(header);
+      if (dock) observer.observe(dock);
+    }
+
     const qty = new Map((pricing.addons || []).map(addon => [addon.id, 0]));
 
     function cleanName(raw) {
@@ -564,6 +581,7 @@
           live.textContent = (name ? 'Estimate for ' + name + '. ' : 'Program fee. ') + result.bracketLabel + '. ' + formatUSD(result.programCents) + ' per month.' + (extras > 0 ? ' This visit ' + formatUSD(result.programCents + extras) + '.' : '') + (result.hoursStatus === 'placeholder' ? ' Hours are a draft.' : '');
         } else live.textContent = result.message || total.textContent;
       }
+      syncEstimateChrome();
     }
 
     function bump(id, delta) {
@@ -579,6 +597,10 @@
       qty.set(id, next);
       placeCards();
       render();
+      if (next > previous) {
+        const card = app.querySelector('.addon-card[data-addon-id="' + CSS.escape(id) + '"]');
+        if (card) card.scrollIntoView({ behavior: motionPreference.matches ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+      }
     }
 
     function beginPointerDrag(event, id, markDrag) {
