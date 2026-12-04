@@ -381,7 +381,7 @@
     try { pricing = JSON.parse(dataNode.textContent || ''); }
     catch (error) { return; }
 
-    const { quote, formatUSD } = engine;
+    const { quote, formatUSD, parseLength, formatFeet } = engine;
     const nameInput = document.getElementById('vessel-name');
     const lengthInput = document.getElementById('vessel-length');
     const heading = document.getElementById('estimate-heading');
@@ -582,7 +582,52 @@
         } else live.textContent = result.message || total.textContent;
       }
       syncEstimateChrome();
+      syncSlider();
     }
+
+    const slider = document.getElementById('vessel-length-slider');
+    const readout = document.getElementById('length-readout');
+    const sliderMin = slider ? Number(slider.min) : 15;
+    const sliderMax = slider ? Number(slider.max) : 90;
+
+    function syncSlider() {
+      if (!slider) return;
+      const parsed = parseLength(lengthInput.value);
+      if (parsed.status === 'ok') {
+        const feet = parsed.hundredths / 100;
+        const clamped = Math.min(sliderMax, Math.max(sliderMin, Math.round(feet)));
+        slider.value = String(clamped);
+        slider.classList.remove('is-unset');
+        slider.setAttribute('aria-valuenow', String(clamped));
+        slider.setAttribute('aria-valuetext', formatFeet(parsed.hundredths).replace(' ft', ' feet'));
+        if (readout) {
+          readout.textContent = formatFeet(parsed.hundredths);
+          readout.classList.remove('is-unset');
+        }
+        const fill = ((clamped - sliderMin) / (sliderMax - sliderMin)) * 100;
+        slider.style.setProperty('--fill', fill + '%');
+      } else {
+        slider.classList.add('is-unset');
+        slider.setAttribute('aria-valuetext', 'Length not set');
+        slider.style.setProperty('--fill', '0%');
+        if (readout) {
+          readout.textContent = '—';
+          readout.classList.add('is-unset');
+        }
+      }
+    }
+
+    if (slider) {
+      slider.addEventListener('input', () => {
+        lengthInput.value = slider.value;
+        render();
+      });
+      slider.addEventListener('change', () => {
+        lengthInput.value = slider.value;
+        render();
+      });
+    }
+    syncSlider();
 
     function bump(id, delta) {
       const addon = (pricing.addons || []).find(item => item.id === id);

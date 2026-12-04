@@ -259,7 +259,10 @@ estimate_body += '<noscript><p class="catalog-note">The estimate runs in this br
 estimate_body += draft_ribbon('/pricing/#notes')
 estimate_body += '<div class="estimate-stage"><div class="estimate-shell"><div class="estimate-fields">'
 estimate_body += '<div class="field"><label for="vessel-name">Vessel name</label><input id="vessel-name" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="words" placeholder="Your yacht’s name"></div>'
-estimate_body += '<div class="field"><label for="vessel-length">Length in feet</label><input id="vessel-length" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="52" aria-describedby="length-hint estimate-message"><p id="length-hint" class="sr-only">Length in feet, up to two decimal places.</p></div>'
+estimate_body += '<div class="field"><label for="vessel-length">Length in feet</label><input id="vessel-length" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="52" aria-describedby="length-hint estimate-message"><p id="length-hint" class="sr-only">Length in feet, up to two decimal places. You can also drag the slider.</p></div>'
+estimate_body += '<div class="length-slider"><div class="length-slider-top"><span id="length-slider-label">Length</span><output class="length-readout is-unset" id="length-readout" for="vessel-length-slider">—</output></div>'
+estimate_body += '<input id="vessel-length-slider" class="is-unset" type="range" min="15" max="90" step="1" value="52" aria-labelledby="length-slider-label" aria-describedby="length-readout" aria-valuemin="15" aria-valuemax="90" aria-valuenow="52" aria-valuetext="Length not set">'
+estimate_body += '<div class="length-scale" aria-hidden="true"><span>15 ft</span><span>20–80</span><span>90 ft</span></div></div>'
 estimate_body += f'<div class="length-examples"><span>Try</span>{tries}</div>'
 estimate_body += bracket_cards(interactive=True)
 estimate_body += f'<p class="edge-rule">{E(EDGE_RULE)} Under 20 ft, or over 80 ft, is quoted individually.</p>'
@@ -361,7 +364,7 @@ WALK_STEPS = [
         'num': '03',
         'title': 'Your yacht, your estimate',
         'why': 'You can see a real month, for a real length, right now.',
-        'body': 'Try it. Open the estimate, enter a 52 ft yacht, and add one extra wash. The large number is the monthly program fee. An extra sits below it, and the visit total is labeled on its own.',
+        'body': 'Try it. Open the estimate, enter a 52 ft yacht or drag the slider, and add one extra wash. The large number is the monthly program fee. An extra sits below it, and the visit total is labeled on its own.',
         'links': [('/estimate/', 'Open the estimate')],
         'image': 'estimate.webp',
         'alt': 'An estimate for a 52-foot yacht, with one extra wash added.',
