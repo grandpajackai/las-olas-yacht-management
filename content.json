@@ -130,21 +130,21 @@
   "owners": [
     {
       "role": "Captain",
-      "name": "Captain [Name — needs Las Olas confirmation]",
+      "name": "Captain",
       "portrait": "/assets/portrait-captain.svg",
       "width": 800,
       "height": 1000,
-      "alt": "Demo placeholder portrait for the captain. An empty frame marked photo needed, not a photograph of a person.",
-      "note": "License class, sea time, and a biography need Las Olas confirmation. This page does not state them."
+      "alt": "Placeholder portrait for the captain. Photograph to come.",
+      "caption": "Name and photograph to come."
     },
     {
       "role": "Mechanic",
-      "name": "Mechanic [Name — needs Las Olas confirmation]",
+      "name": "Mechanic",
       "portrait": "/assets/portrait-mechanic.svg",
       "width": 800,
       "height": 1000,
-      "alt": "Demo placeholder portrait for the mechanic. An empty frame marked photo needed, not a photograph of a person.",
-      "note": "Trade background, certifications, and a biography need Las Olas confirmation. This page does not state them."
+      "alt": "Placeholder portrait for the mechanic. Photograph to come.",
+      "caption": "Name and photograph to come."
     }
   ]
 }

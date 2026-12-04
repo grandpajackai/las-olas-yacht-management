@@ -390,7 +390,6 @@
     const bracketEl = document.getElementById('estimate-bracket');
     const formula = document.getElementById('estimate-formula');
     const hours = document.getElementById('estimate-hours');
-    const hoursFlag = document.getElementById('estimate-hours-flag');
     const unit = document.getElementById('estimate-unit');
     const linesEl = document.getElementById('estimate-lines');
     const live = document.getElementById('estimate-live');
@@ -426,6 +425,10 @@
       return { name: cleanName(nameInput.value), result: quote(pricing, lengthInput.value, selections()) };
     }
 
+    function addonCents(result) {
+      return (result.lines || []).reduce((sum, line) => sum + (line.demoCents || 0), 0);
+    }
+
     function summaryText(name, result) {
       const lines = [
         'LAS OLAS YACHT MANAGEMENT',
@@ -437,27 +440,32 @@
         'Program: ' + ((pricing.program && pricing.program.name) || 'Basic management')
       ];
       if (result.kind === 'priced') {
+        const extras = addonCents(result);
         lines.push(
           'Bracket: ' + result.bracketLabel,
           'Rate: ' + formatUSD(result.rateCentsPerFoot) + ' per ft',
-          'Basic management before add-ons: ' + formatUSD(result.programCents),
-          'Monthly estimate: ' + formatUSD(result.totalCents),
-          'System-check hours: ' + result.hours + ' per month' + (result.hoursStatus === 'placeholder' ? ' (demo figure — needs Las Olas confirmation)' : '')
+          'Program fee: ' + formatUSD(result.programCents) + ' per month',
+          'System-check hours: ' + result.hours + ' per month' + (result.hoursStatus === 'placeholder' ? ' (draft)' : '')
         );
+        if (result.lines.length) {
+          lines.push('', 'Add-ons, per visit (draft prices):');
+          result.lines.forEach(line => {
+            lines.push(line.name + ' × ' + line.quantity + ': ' + formatUSD(line.demoCents));
+          });
+          lines.push('Add-ons together: ' + formatUSD(extras));
+          lines.push('This visit: ' + formatUSD(result.programCents + extras));
+          lines.push('The program fee is the monthly number. This visit adds the selected extras once.');
+        }
       } else if (result.kind === 'custom') {
         lines.push('Result: Custom quote', result.message);
+        if (result.lines.length) {
+          lines.push('', 'Add-ons noted, not priced into a total:');
+          result.lines.forEach(line => lines.push(line.name + ' × ' + line.quantity));
+        }
       } else {
         lines.push('Result: ' + result.message);
       }
-      if (result.lines.length) {
-        lines.push('', 'Add-ons:');
-        result.lines.forEach(line => {
-          lines.push(result.kind === 'priced'
-            ? line.name + ' × ' + line.quantity + ': ' + formatUSD(line.demoCents) + ' (demo price — needs Las Olas confirmation)'
-            : line.name + ' × ' + line.quantity + ': noted, not added to a total');
-        });
-      }
-      lines.push('', (pricing.priceBasis && pricing.priceBasis.pageNote) || '', (pricing.bracketConflict && pricing.bracketConflict.pageNote) || '', (pricing.notices && pricing.notices.offer) || '');
+      lines.push('', 'Working figures for this conversation.');
       return lines.join('\n');
     }
 
@@ -486,38 +494,53 @@
       const state = current();
       const result = state.result;
       const name = state.name;
-      if (heading) heading.textContent = name ? 'Estimate for ' + name : 'Monthly estimate';
+      const extras = addonCents(result);
+      const visitCents = result.kind === 'priced' ? result.programCents + extras : null;
+      if (heading) heading.textContent = name ? 'Estimate for ' + name : 'Program fee';
       total.dataset.estimateKind = result.kind;
       if (result.kind === 'priced') {
-        total.textContent = formatUSD(result.totalCents);
+        total.textContent = formatUSD(result.programCents);
         total.classList.remove('is-words');
       } else {
         total.textContent = result.kind === 'custom' ? 'Custom quote' : (result.kind === 'invalid' ? 'Check the length' : 'Add a length');
         total.classList.add('is-words');
       }
-      if (message) message.textContent = result.message || '';
+      if (message) message.textContent = result.kind === 'priced' ? '' : (result.message || '');
       if (bracketEl) bracketEl.textContent = (result.kind === 'priced' || result.kind === 'custom') ? (result.bracketLabel || '') : '';
       if (formula) formula.textContent = result.kind === 'priced' ? result.lengthLabel + ' × ' + formatUSD(result.rateCentsPerFoot) + ' per ft' : '';
-      if (unit) unit.textContent = result.kind === 'priced' ? 'Per month — if this per-foot rate is a monthly fee' : '';
+      if (unit) unit.textContent = result.kind === 'priced' ? 'Program fee, per month' : '';
       if (hours) {
-        if (result.kind === 'priced') {
-          hours.textContent = (result.hoursStatus === 'placeholder' ? 'Demo figure · ' : '') + result.hours + ' system-check hours / month';
-        } else if (result.kind === 'custom') hours.textContent = 'Hours are part of the custom quote';
+        if (result.kind === 'priced') hours.textContent = result.hours + ' system-check hours / month';
+        else if (result.kind === 'custom') hours.textContent = 'Hours are part of the custom quote';
         else hours.textContent = '';
       }
-      if (hoursFlag) hoursFlag.hidden = !(result.kind === 'priced' && result.hoursStatus === 'placeholder');
+      const hoursDraft = document.getElementById('estimate-hours-draft');
+      if (hoursDraft) hoursDraft.hidden = !(result.kind === 'priced' && result.hoursStatus === 'placeholder');
+      const addonLine = document.getElementById('estimate-addons');
+      const visitLabel = document.getElementById('estimate-visit-label');
+      const visit = document.getElementById('estimate-visit');
+      const showVisit = result.kind === 'priced' && extras > 0;
+      if (addonLine) {
+        addonLine.hidden = !showVisit;
+        addonLine.textContent = showVisit ? 'Add-ons, per visit ' + formatUSD(extras) : '';
+      }
+      if (visitLabel) visitLabel.hidden = !showVisit;
+      if (visit) {
+        visit.hidden = !showVisit;
+        visit.textContent = showVisit ? formatUSD(visitCents) : '';
+      }
       if (linesEl) {
         linesEl.replaceChildren();
         result.lines.forEach(line => {
           const item = document.createElement('li');
           item.textContent = result.kind === 'priced'
-            ? line.name + ' × ' + line.quantity + ' — ' + formatUSD(line.demoCents)
+            ? line.name + ' × ' + line.quantity + ' — ' + formatUSD(line.demoCents) + ' per visit'
             : line.name + ' × ' + line.quantity + ' — noted, not added to a total';
           linesEl.appendChild(item);
         });
       }
-      app.querySelectorAll('.bracket-chip').forEach(chip => {
-        chip.classList.toggle('is-current', Boolean(result.bracketId) && chip.dataset.bracketId === result.bracketId);
+      app.querySelectorAll('[data-bracket-id]').forEach(card => {
+        card.classList.toggle('is-current', Boolean(result.bracketId) && card.dataset.bracketId === result.bracketId);
       });
       lengthInput.setAttribute('aria-invalid', result.kind === 'invalid' ? 'true' : 'false');
       const ready = result.kind === 'priced' || result.kind === 'custom';
@@ -525,13 +548,20 @@
       if (copyBtn) copyBtn.disabled = !ready;
       if (summaryBox) summaryBox.value = ready ? summaryText(name, result) : '';
       if (dockName && heading) dockName.textContent = heading.textContent;
+      const dockVisit = app.querySelector('[data-dock-visit]');
       if (dockTotal) {
         dockTotal.textContent = total.textContent;
         dockTotal.classList.toggle('is-words', total.classList.contains('is-words'));
       }
+      if (dockVisit) {
+        if (result.kind === 'priced' && extras > 0) {
+          dockVisit.hidden = false;
+          dockVisit.textContent = 'This visit ' + formatUSD(result.programCents + extras);
+        } else dockVisit.hidden = true;
+      }
       if (live) {
         if (result.kind === 'priced') {
-          live.textContent = (name ? 'Estimate for ' + name + '. ' : 'Monthly estimate. ') + result.bracketLabel + '. ' + formatUSD(result.totalCents) + ' per month. ' + result.hours + ' system-check hours.' + (result.hoursStatus === 'placeholder' ? ' Hours are a demo figure and need Las Olas confirmation.' : '');
+          live.textContent = (name ? 'Estimate for ' + name + '. ' : 'Program fee. ') + result.bracketLabel + '. ' + formatUSD(result.programCents) + ' per month.' + (extras > 0 ? ' This visit ' + formatUSD(result.programCents + extras) + '.' : '') + (result.hoursStatus === 'placeholder' ? ' Hours are a draft.' : '');
         } else live.textContent = result.message || total.textContent;
       }
     }
@@ -543,7 +573,7 @@
       const previous = qty.get(id) || 0;
       const next = Math.min(maximum, Math.max(0, previous + delta));
       if (next === previous) {
-        if (delta > 0 && live) live.textContent = 'Demo cap of ' + maximum + ' for ' + addon.name + '. That cap is not a Las Olas rule.';
+        if (delta > 0 && live) live.textContent = 'Eight is the most this draft will add for ' + addon.name + '.';
         return;
       }
       qty.set(id, next);

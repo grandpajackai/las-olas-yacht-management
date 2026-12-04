@@ -52,13 +52,17 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await noindex(page);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByText('A captain and a mechanic.').first()).toBeVisible();
-  await expect(page.getByText('Captain [Name — needs Las Olas confirmation]')).toBeVisible();
-  await expect(page.getByText('Mechanic [Name — needs Las Olas confirmation]')).toBeVisible();
-  await expect(page.getByText('To confirm with Las Olas').first()).toBeVisible();
-  await expect(page.getByText('$50').first()).toBeVisible();
-  await expect(page.getByText('$60').first()).toBeVisible();
-  await expect(page.getByText('$70').first()).toBeVisible();
+  await expect(page.getByText('Name and photograph to come.').first()).toBeVisible();
+  await expect(page.locator('#pricing-preview')).toContainText('20–under 40 ft');
+  await expect(page.locator('#pricing-preview')).toContainText('$50');
+  await expect(page.locator('#pricing-preview')).toContainText('$60');
+  await expect(page.locator('#pricing-preview')).toContainText('$70');
+  await expect(page.locator('#pricing-preview [data-bracket-id="b-20-40"]')).not.toContainText('Draft');
+  await expect(page.locator('#pricing-preview [data-bracket-id="b-60-80"]')).toContainText('Draft');
   const homeText = await page.locator('body').innerText();
+  expect(homeText).not.toMatch(/To confirm/i);
+  expect(homeText).not.toMatch(/totals are wrong/i);
+  expect(homeText).not.toMatch(/40–70/);
   for (const pattern of banned) expect(homeText).not.toMatch(pattern);
   await expectNoOverflow(page);
   await shot(page, 'home');
@@ -67,27 +71,31 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await settle(page);
   await noindex(page);
   await expect(page.getByRole('heading', { name: /A captain/ })).toBeVisible();
-  await expect(page.getByRole('img', { name: /placeholder portrait for the captain/ })).toBeVisible();
-  await expect(page.getByRole('img', { name: /placeholder portrait for the mechanic/ })).toBeVisible();
-  await expect(page.getByText('does not state licenses')).toBeVisible();
+  await expect(page.locator('img[src*="portrait-captain"]')).toBeVisible();
+  await expect(page.locator('img[src*="portrait-mechanic"]')).toBeVisible();
+  await expect(page.getByText('Name and photograph to come.')).toHaveCount(2);
+  await expect(page.locator('body')).not.toContainText('Needs Las Olas');
   await expectNoOverflow(page);
   await shot(page, 'about');
 
   await page.goto('./pricing/');
   await settle(page);
   await noindex(page);
+  await expect(page.locator('.draft-ribbon')).toContainText('Working figures for this conversation');
+  await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).toContainText('20–under 40 ft');
   await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).toContainText('6 system-check hours');
-  await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).not.toContainText('Demo figure');
-  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).toContainText('Demo figure');
-  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).toContainText('Needs Las Olas confirmation');
+  await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).not.toContainText('Draft');
+  await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).toContainText('40–under 60 ft');
+  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).toContainText('Draft');
+  await expect(page.locator('.edge-rule')).toContainText('40 ft takes the middle rate');
   await expect(page.locator('#included')).toContainText('Biweekly system checks');
   await expect(page.locator('#included')).toContainText('Three exterior washes');
-  await expect(page.locator('#included')).toContainText('Two interior cleanings');
-  await expect(page.locator('#included')).toContainText('Monthly bottom cleaning');
   await expect(page.locator('#system-checks')).toContainText('A/C strainer cleaning');
   await expect(page.locator('#why-brackets')).toContainText('beam widens');
-  await expect(page.locator('#open-points')).toContainText('20–40, 40–70, and 70–98');
-  await expect(page.locator('body')).toContainText('per foot, per month');
+  await expect(page.locator('#notes')).toContainText('40–70, and 70–98');
+  await expect(page.locator('#notes')).toContainText('still a preview');
+  await expect(page.locator('body')).not.toContainText('was not stated');
+  await expect(page.locator('body')).not.toContainText('Needs Las Olas confirmation');
   await expectNoOverflow(page);
   await shot(page, 'pricing');
 });
@@ -101,29 +109,31 @@ test('calculator prices the published edges and refuses a bad length', async ({ 
   const bracket = page.locator('#estimate-bracket');
   const hours = page.locator('#estimate-hours');
   const formula = page.locator('#estimate-formula');
-  const hoursFlag = page.locator('#estimate-hours-flag');
+  const hoursDraft = page.locator('#estimate-hours-draft');
 
   await expect(total).toHaveText('Add a length');
   await expect(total).not.toContainText('$');
 
   const cases = [
-    ['20', '$1,000.00', '20–40 ft', '6 system-check hours / month', false],
-    ['39.9', '$1,995.00', '20–40 ft', '6 system-check hours / month', false],
-    ['39.90', '$1,995.00', '20–40 ft', '6 system-check hours / month', false],
-    ['40', '$2,400.00', '40–60 ft', '8 system-check hours / month', false],
-    ['52.5', '$3,150.00', '40–60 ft', '8 system-check hours / month', false],
-    ['60', '$4,200.00', '60–80 ft', 'Demo figure · 10 system-check hours / month', true],
-    ['80', '$5,600.00', '60–80 ft', 'Demo figure · 10 system-check hours / month', true],
-    ['80.00', '$5,600.00', '60–80 ft', 'Demo figure · 10 system-check hours / month', true],
+    ['20', '$1,000.00', '20–under 40 ft', '6 system-check hours / month', false, 'b-20-40'],
+    ['39.9', '$1,995.00', '20–under 40 ft', '6 system-check hours / month', false, 'b-20-40'],
+    ['39.90', '$1,995.00', '20–under 40 ft', '6 system-check hours / month', false, 'b-20-40'],
+    ['40', '$2,400.00', '40–under 60 ft', '8 system-check hours / month', false, 'b-40-60'],
+    ['52.5', '$3,150.00', '40–under 60 ft', '8 system-check hours / month', false, 'b-40-60'],
+    ['60', '$4,200.00', '60–80 ft', '10 system-check hours / month', true, 'b-60-80'],
+    ['80', '$5,600.00', '60–80 ft', '10 system-check hours / month', true, 'b-60-80'],
+    ['80.00', '$5,600.00', '60–80 ft', '10 system-check hours / month', true, 'b-60-80'],
   ];
-  for (const [value, money, range, hourText, placeholder] of cases) {
+  for (const [value, money, range, hourText, placeholder, id] of cases) {
     await length.fill(value);
     await expect(total, value).toHaveText(money);
     await expect(bracket, value).toHaveText(range);
     await expect(hours, value).toHaveText(hourText);
-    await expect(formula, value).toContainText(range.split(' ')[0] === '20–40' ? '$50.00' : range.startsWith('40') ? '$60.00' : '$70.00');
-    if (placeholder) await expect(hoursFlag, value).toBeVisible();
-    else await expect(hoursFlag, value).toBeHidden();
+    await expect(formula, value).toContainText(Number(value) < 40 ? '$50.00' : Number(value) < 60 ? '$60.00' : '$70.00');
+    await expect(page.locator(`#estimate-app [data-bracket-id="${id}"]`), value).toHaveClass(/is-current/);
+    if (placeholder) await expect(hoursDraft, value).toBeVisible();
+    else await expect(hoursDraft, value).toBeHidden();
+    await expect(page.locator('#estimate-visit'), value).toBeHidden();
   }
 
   for (const value of ['19.99', '0.5', '80.01', '81', '90']) {
@@ -148,8 +158,22 @@ test('calculator prices the published edges and refuses a bad length', async ({ 
 
   if (info.project.name === 'mobile') await expect(page.locator('[data-dock-total]')).toHaveText('Custom quote');
   else await expect(page.locator('.estimate-dock')).toBeHidden();
+
+  await page.locator('#vessel-name').fill('Halcyon');
+  await length.fill('40');
+  await expect(page.locator('#estimate-app [data-bracket-id="b-40-60"]')).toHaveClass(/is-current/);
+  await expect(page.locator('#estimate-app [data-bracket-id="b-20-40"]')).not.toHaveClass(/is-current/);
+  await expect(total).toHaveText('$2,400.00');
   await expectNoOverflow(page);
-  await shot(page, 'calculator');
+  await shot(page, 'estimate_40');
+
+  await length.fill('72');
+  await page.locator('[data-addon-id="extra-wash"] .addon-plus').click();
+  await expect(total).toHaveText('$5,040.00');
+  await expect(page.locator('#estimate-addons')).toContainText('$576.00');
+  await expect(page.locator('#estimate-visit')).toHaveText('$5,616.00');
+  await expect(page.locator('#estimate-app [data-bracket-id="b-60-80"]')).toHaveClass(/is-current/);
+  await shot(page, 'estimate_72');
 });
 
 test('add-ons update the live total by tap, keyboard, and drag', async ({ page }, info) => {
@@ -168,13 +192,15 @@ test('add-ons update the live total by tap, keyboard, and drag', async ({ page }
   await name.fill('Halcyon');
   await length.fill('52');
   await expect(page.locator('#estimate-heading')).toHaveText('Estimate for Halcyon');
-  await expect(total).toHaveText('$3,536.00');
-  await expect(page.locator('#estimate-lines')).toContainText('Extra exterior wash down × 1 — $416.00');
+  await expect(total).toHaveText('$3,120.00');
+  await expect(page.locator('#estimate-visit')).toHaveText('$3,536.00');
+  await expect(page.locator('#estimate-lines')).toContainText('Extra exterior wash down × 1 — $416.00 per visit');
 
   await wash.locator('.addon-plus').click();
-  await expect(total).toHaveText('$3,952.00');
+  await expect(total).toHaveText('$3,120.00');
+  await expect(page.locator('#estimate-visit')).toHaveText('$3,952.00');
   await wash.locator('.addon-minus').click();
-  await expect(total).toHaveText('$3,536.00');
+  await expect(page.locator('#estimate-visit')).toHaveText('$3,536.00');
 
   const interior = page.locator('[data-addon-id="extra-interior"]');
   await interior.locator('h3').click();
@@ -204,24 +230,24 @@ test('add-ons update the live total by tap, keyboard, and drag', async ({ page }
   await page.locator('#vessel-name').fill('Halcyon');
   await page.locator('#vessel-length').fill('52');
   await page.locator('[data-addon-id="extra-wash"] .addon-plus').click();
-  await expect(page.locator('#estimate-total')).toHaveText('$3,536.00');
-  if (info.project.name === 'mobile') await expect(page.locator('[data-dock-total]')).toHaveText('$3,536.00');
+  await expect(page.locator('#estimate-total')).toHaveText('$3,120.00');
+  await expect(page.locator('#estimate-visit')).toHaveText('$3,536.00');
+  if (info.project.name === 'mobile') {
+    await expect(page.locator('[data-dock-total]')).toHaveText('$3,120.00');
+    await expect(page.locator('[data-dock-visit]')).toContainText('$3,536.00');
+  }
   await expectNoOverflow(page);
-  await shot(page, 'calculator_filled');
 
-  await page.locator('#vessel-length').fill('39.9');
-  await page.locator('[data-addon-id="extra-wash"] .addon-minus').click();
-  await expect(page.locator('#estimate-total')).toHaveText('$1,995.00');
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#download-estimate').click();
   const download = await downloadPromise;
   const text = readFileSync(await download.path(), 'utf8');
-  expect(text).toContain('$1,995.00');
+  expect(text).toContain('Program fee: $3,120.00 per month');
+  expect(text).toContain('This visit: $3,536.00');
   expect(text).toContain('Halcyon');
   expect(text).toContain('Nothing has been sent');
-  expect(text).toMatch(/needs Las Olas confirmation/i);
-  expect(text).toContain('To confirm with Las Olas');
-  await expect(page.locator('#estimate-summary')).toHaveValue(/\$1,995\.00/);
+  expect(text).not.toMatch(/Needs Las Olas confirmation/);
+  expect(text).not.toContain('To confirm with Las Olas');
 });
 
 test('navigation reaches the estimate without a horizontal scroll', async ({ page }, info) => {
@@ -246,4 +272,20 @@ test('navigation reaches the estimate without a horizontal scroll', async ({ pag
   expect(data.brackets.map(item => item.rateCentsPerFoot)).toEqual([5000, 6000, 7000]);
   expect(data.brackets[2].systemCheckHoursPerMonth).toBe(10);
   expect(data.brackets[2].hoursStatus).toBe('placeholder');
+  expect(data.brackets.map(item => item.label)).toEqual(['20–under 40 ft', '40–under 60 ft', '60–80 ft']);
+  expect(data.addons.map(item => item.id)).not.toContain('metal');
+  expect(JSON.stringify(data)).not.toMatch(/mirror|brandon|gil marketing|cors/i);
+});
+
+test('old program addresses point at pricing', async ({ page }) => {
+  const response = await page.request.get('programs/essential-care/');
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  expect(html).toContain('noindex');
+  expect(html).toContain('http-equiv="refresh"');
+  expect(html).toContain('/pricing/');
+  expect(html).not.toMatch(/Essential Care/);
+  await page.goto('./programs/essential-care/');
+  await expect(page).toHaveURL(/pricing\/$/);
+  await noindex(page);
 });

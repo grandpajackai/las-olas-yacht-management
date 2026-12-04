@@ -1,108 +1,42 @@
-# Needs Las Olas confirmation
+# Notes still open with Las Olas
 
-Working draft for the sales conversation. The live numbers are in `pricing.json` (published at `docs/pricing.json`). If a figure changes, change that file and run `python3 build.py`. Do not keep a second price list for the client portal.
+The public site keeps one short ribbon on the pricing and estimate pages, a small “Draft” mark only on figures that were not given, and one list of questions. This memo is the internal copy of those questions, plus a few notes that should not ship on the site.
 
-Anything marked on the site is also listed here. Stated items are included so the open ones have context.
+The numbers the site and the client portal should share are in `pricing.json`. `build.py` publishes that same file to `docs/pricing.json`. Do not keep a second price list.
 
-## Bracket ranges — to confirm with Las Olas
+## Current working brackets
 
-The site uses Brandon’s 4 Dec 2026 cuts:
-
-| Length | Rate | System-check hours |
+| Length on the site | Rate | System-check hours |
 | --- | --- | --- |
-| 20–40 ft | $50 per ft | 6 per month (stated) |
-| 40–60 ft | $60 per ft | 8 per month (stated) |
-| 60–80 ft | $70 per ft | **10 per month — demo figure** |
+| 20 ft up to, but not including, 40 ft | $50 per ft | 6 per month, stated |
+| 40 ft up to, but not including, 60 ft | $60 per ft | 8 per month, stated |
+| 60–80 ft, 80 included | $70 per ft | **10 per month — draft** |
 
-A separate explainer in the same conversation used **20–40 / 40–70 / 70–98** and did not give dollar rates. Both cannot be the live schedule. The site labels the ranges **To confirm with Las Olas**.
+A length on the line steps up: 40 ft uses $60, 60 ft uses $70. Under 20 ft or over 80 ft is a custom quote.
 
-## Price basis — assumption
+An earlier note described different cuts: **20–40 / 40–70 / 70–98**, with no dollar rates. The site uses the working brackets above. The question is in “Notes for this conversation,” not repeated beside every price.
 
-The rates were given **per linear foot**, with no billing period. The site treats them as **per foot, per month** so a length can become a monthly estimate. If the fee is annual, seasonal, or something else, every total on the estimate is wrong. Labeled **Needs Las Olas confirmation**.
+## Questions for the conversation
 
-## Boundary rule — our reading, not a stated rule
+- Is the per-foot rate billed monthly, or on another period? The site shows a monthly program fee so a length can become a number. That period was not given.
+- Which bracket cuts are final: the working set above, or 20–40 / 40–70 / 70–98?
+- Confirm the edge rule (step up at 40 and 60; include 80).
+- How many system-check hours for 60–80 ft? 10 is a draft continuation of 6 and 8.
+- Are the three exterior washes and two interior cleanings each month? Only bottom cleaning was described as monthly.
+- What should extra washes, bottom cleanings, interior cleanings, and wax actually cost? The picker uses draft per-foot, per-visit prices: $8, $12, $7, and $18. A flat fee may be preferred. The estimate shows those extras apart from the monthly program fee, then a separate “this visit” total.
+- Is access to the client app included while that app is still a preview?
+- Names and photographs for the captain and the mechanic. The site uses the titles only, with the caption “Name and photograph to come.”
+- Do parts, crew wages, and yard bills sit inside the per-foot fee? Crew support was described as referrals, with 24 hours’ notice.
 
-The published ranges share their edges (40 and 60 appear in two brackets). This site prices a shared edge in the **higher** bracket, and **includes 80**:
+## Idea, not on the site
 
-- 20 ft through 39.99 ft → $50
-- 40 ft through 59.99 ft → $60
-- 60 ft through 80 ft → $70
-- Under 20 ft, or over 80 ft → **Custom quote** (no dollar total)
+A stainless and metal detail could be a fifth extra. It is not in `pricing.json` and not in the picker, so the portal will not pick it up until it is a real price.
 
-40 ft, 60 ft, and 80 ft need a yes or a no.
+## Already settled on the page
 
-## Included in basic management — stated
-
-- Onboard assessment and inspection
-- Access to the client app
-- Biweekly system checks
-- Three exterior washes
-- Two interior cleanings
-- Monthly bottom cleaning
-- Project management
-- On-demand crew referrals (captains, stewardesses, mates) with 24 hours’ notice
-- Turnkey, fully hands-free program for the owner
-
-### Not stated, and labeled on the pricing page
-
-- Which period the three washes and two interior cleanings belong to. Only bottom cleaning was called monthly.
-- Whether the onboard assessment is once, or repeating.
-- How “start the engines and generator once a month” sits inside biweekly system checks.
-- Whether crew **wages** or a referral fee are inside the per-foot rate. The words we were given are **referrals**, with 24 hours’ notice.
-- How far project management goes, and whether yard invoices are inside the fee.
-- Whether parts, tax, fuel, or yard bills are inside the fee. The estimate prices only the program rate plus selected add-ons.
-- Whether “the client app” means the companion portal in `grandpajackai/las-olas-client-portal`, and whether that app is ready to promise.
-
-A system check, as stated, covers breakers and equipment function, A/C strainer cleaning, and starting the engines and generator once a month.
-
-## Demo add-on prices
-
-These were not given. The picker uses a **per foot, per visit** demo so the total can move. Las Olas may prefer a flat fee. Each card is labeled **Needs Las Olas confirmation**.
-
-| Extra | Demo rate |
-| --- | --- |
-| Extra exterior wash down | $8 / ft / visit |
-| Extra bottom cleaning | $12 / ft / visit |
-| Extra interior cleaning | $7 / ft / visit |
-| Wax and polish | $18 / ft / visit |
-| Stainless and metal detail | $5 / ft / visit |
-
-Stainless and metal detail was added as a similar extra. Las Olas did not name it. Confirm the price and whether the line belongs at all.
-
-The picker stops at **8 of each**. That cap is a demo limit, not a business rule.
-
-## Owners
-
-The site says the owners are a captain and a mechanic. That part is the brief.
-
-Still placeholders, marked on the portraits and in the captions:
-
-- Captain **[Name — needs Las Olas confirmation]**
-- Mechanic **[Name — needs Las Olas confirmation]**
-- Both portraits are empty frames labeled PHOTO NEEDED / DEMO PLACEHOLDER. They are not photographs of people.
-
-Do not publish, until confirmed: legal names, real photos, license class, sea time, trade certificates, years in business, insurance, or a client count. The About page says those are not stated.
-
-The site does not say which owner is which person, and it does not say Brandon is either of them.
-
-## Edge rule for the estimate
-
-Empty length shows “Add a length,” not $0. Letters, more than two decimals, zero, and negatives ask for a real length. A positive length outside 20–80 ft is a custom quote. Add-ons picked on a custom length are listed and are **not** added into a dollar total.
-
-## Removed, because they were unconfirmed drafts
-
-The previous site offered four named programs: Essential Care, Coastal Care, Complete Management, and Sportfish Care, plus a comparison of fortnightly versus weekly rhythms. Those names and rhythms were not in the 4 Dec brief. They are gone from the pages, the navigation, and the footer.
-
-## Reviewed and left as they were
-
-- No testimonials, star ratings, client counts, “years in business,” license numbers, or insurance claims were presented as facts. The About page now says those items are unpublished on purpose.
-- Yacht photography is illustrative. The privacy page already said so. The hero now says “Illustrative imagery,” and the image descriptions say the pictures are not a client vessel.
-- Journal articles are general planning notes, not stories about a client or a completed job.
-- There is still no phone number, email, street address, or marina. The contact page says those details come before a public launch.
-- The inquiry form and the estimate stay in the browser. Neither sends a message.
-- Service pages (interior, exterior, maintenance, projects, captain and crew, concierge, hurricane planning) describe care that can be discussed. They are not the inclusion list for the per-foot program, and each of those pages now says so. The hurricane page already says a plan does not guarantee a berth or prevent damage.
-- “Fort Lauderdale” and “South Florida” are the positioning in the brief, not a verified street address.
-
-## Not a quote
-
-The pages say these figures are a working draft. They are not a quote, a contract, or an offer until Las Olas confirms them in writing.
+- One program, not four named tiers. Old `/programs/` addresses redirect to pricing.
+- Stated rates $50, $60, and $70, and stated hours 6 and 8, are shown without a draft mark.
+- Owners are presented as a captain and a mechanic.
+- The estimate and the inquiry stay in the browser. Nothing is sent.
+- Illustrative yacht photography is labeled as such. There are no testimonials, client counts, license numbers, or insurance claims on the site.
+- Every page stays `noindex`. `robots.txt` does not publish a sitemap.

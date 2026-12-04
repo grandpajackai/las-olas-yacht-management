@@ -270,9 +270,8 @@ class Audit:
             self.errors.append(f"sitemap.xml: {error}")
         try:
             robots = (self.docs / "robots.txt").read_text(encoding="utf-8")
-            sitemap_lines = re.findall(r"^Sitemap:\s*(\S+)\s*$", robots, re.M | re.I)
-            if sitemap_lines != [self.base + "sitemap.xml"]:
-                self.errors.append(f"robots.txt: sitemap must use {self.base}sitemap.xml")
+            if re.search(r"^Sitemap:", robots, re.M | re.I):
+                self.errors.append("robots.txt: omit the Sitemap line while every page is noindex")
         except OSError as error:
             self.errors.append(f"robots.txt: {error}")
 

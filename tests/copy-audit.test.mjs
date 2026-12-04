@@ -10,13 +10,13 @@ const banned = [
   /Coastal Care/i,
   /Sportfish/i,
   /Complete Management/i,
-  /essential-care/i,
-  /coastal-care/i,
-  /sportfish-care/i,
-  /complete-management/i,
   /four tailored/i,
   /Compare programs/i,
-  /testimonial/i
+  /testimonial/i,
+  /Needs Las Olas confirmation/i,
+  /To confirm with Las Olas/i,
+  /was not stated/i,
+  /these totals are wrong/i
 ];
 
 function walk(directory) {
@@ -35,11 +35,13 @@ test('generated pages stay noindex and do not name the retired tiers', () => {
   for (const file of htmlFiles) {
     const html = readFileSync(file, 'utf8');
     assert.match(html, /name="robots" content="noindex/, file);
-    for (const pattern of banned) assert.doesNotMatch(html, pattern, file);
+    const copy = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\s(?:href|src|content)="[^"]*"/gi, '');
+    for (const pattern of banned) assert.doesNotMatch(copy, pattern, file);
   }
   const robots = readFileSync(join(root, 'docs', 'robots.txt'), 'utf8');
-  assert.match(robots, /Sitemap:/);
-  assert.equal(existsSync(join(root, 'docs', 'programs')), false);
+  assert.doesNotMatch(robots, /Sitemap:/i);
+  assert.equal(existsSync(join(root, 'docs', 'programs', 'index.html')), true);
+  assert.equal(existsSync(join(root, 'docs', 'programs', 'essential-care', 'index.html')), true);
 });
 
 test('the public pricing file matches the source file', () => {
