@@ -278,14 +278,107 @@ test('navigation reaches the estimate without a horizontal scroll', async ({ pag
 });
 
 test('old program addresses point at pricing', async ({ page }) => {
-  const response = await page.request.get('programs/essential-care/');
-  expect(response.ok()).toBeTruthy();
-  const html = await response.text();
-  expect(html).toContain('noindex');
-  expect(html).toContain('http-equiv="refresh"');
-  expect(html).toContain('/pricing/');
-  expect(html).not.toMatch(/Essential Care/);
-  await page.goto('./programs/essential-care/');
+  const paths = [
+    'programs/',
+    'programs/essential-care/',
+    'programs/essential/',
+    'programs/essential-management/',
+    'programs/coastal-care/',
+    'programs/coastal/',
+    'programs/coastal-management/',
+    'programs/complete-management/',
+    'programs/complete/',
+    'programs/complete-care/',
+    'programs/sportfish-care/',
+    'programs/sportfish/',
+    'programs/sport-fish/',
+    'programs/sport-fish-care/',
+  ];
+  for (const path of paths) {
+    const response = await page.request.get(path);
+    expect(response.ok(), path).toBeTruthy();
+    const html = await response.text();
+    expect(html, path).toContain('noindex');
+    expect(html, path).toContain('http-equiv="refresh"');
+    expect(html, path).toContain('/pricing/');
+    const copy = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\s(?:href|src|content)="[^"]*"/gi, '');
+    expect(copy, path).not.toMatch(/Essential Care|Coastal Care|Complete Management|Sportfish/i);
+  }
+  await page.goto('./programs/essential/');
+  await expect(page).toHaveURL(/pricing\/$/);
+  await page.goto('./programs/coastal/');
   await expect(page).toHaveURL(/pricing\/$/);
   await noindex(page);
+});
+
+test('estimate chrome leaves the fee, the selected add-on, and the last card clear', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./estimate/');
+  await settle(page);
+  await page.locator('#vessel-name').fill('Aurelia');
+  await page.locator('#vessel-length').fill('72');
+  await page.locator('[data-addon-id="extra-wash"] .addon-plus').click();
+  await expect(page.locator('#estimate-total')).toHaveText('$5,040.00');
+  await expect(page.locator('#estimate-visit')).toHaveText('$5,616.00');
+
+  const overlaps = (a, b) => b.height > 0 && b.width > 0 && !(a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1);
+  const rect = selector => page.locator(selector).evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return {
+      top: box.top,
+      bottom: box.bottom,
+      left: box.left,
+      right: box.right,
+      width: box.width,
+      height: box.height,
+      scrollGap: el.scrollWidth - el.clientWidth,
+      text: (el.textContent || '').trim(),
+    };
+  });
+  const frames = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+  await page.locator('[data-addon-id="extra-wash"]').evaluate(el => el.scrollIntoView({ block: 'start', inline: 'nearest' }));
+  await frames();
+  const header = await rect('.site-header');
+  const wash = await rect('[data-addon-id="extra-wash"]');
+  expect(overlaps(wash, header), 'selected add-on is under the header').toBe(false);
+  expect(wash.top).toBeGreaterThanOrEqual(header.bottom - 1);
+
+  await page.locator('[data-addon-id="wax"] h3').evaluate(el => el.scrollIntoView({ block: 'end', inline: 'nearest' }));
+  await frames();
+  const wax = await rect('[data-addon-id="wax"] h3');
+  if (info.project.name === 'mobile') {
+    const dock = await rect('.estimate-dock');
+    expect(overlaps(wax, dock), 'Wax and polish is under the dock').toBe(false);
+    expect(wax.bottom).toBeLessThanOrEqual(dock.top + 1);
+    const viewport = page.viewportSize();
+    const total = await rect('[data-dock-total]');
+    const visit = await rect('[data-dock-visit]');
+    expect(total.text).toBe('$5,040.00');
+    expect(total.scrollGap).toBeLessThanOrEqual(1);
+    expect(total.left).toBeGreaterThanOrEqual(-1);
+    expect(total.right).toBeLessThanOrEqual(viewport.width + 1);
+    expect(visit.text).toContain('$5,616.00');
+    expect(visit.scrollGap).toBeLessThanOrEqual(1);
+    expect(visit.right).toBeLessThanOrEqual(viewport.width + 1);
+    const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom) || 0);
+    expect(pad).toBeGreaterThanOrEqual(dock.height - 1);
+  }
+
+  await page.locator('.addon-board h2').evaluate(el => el.scrollIntoView({ block: 'start', inline: 'nearest' }));
+  await frames();
+  const headerAtAddons = await rect('.site-header');
+  const addonHeading = await rect('.addon-board h2');
+  expect(addonHeading.top).toBeGreaterThanOrEqual(headerAtAddons.bottom - 1);
+  if (info.project.name !== 'mobile') {
+    const result = await rect('#estimate-result');
+    expect(overlaps(result, headerAtAddons), 'result block is under the header').toBe(false);
+    expect(result.top).toBeGreaterThanOrEqual(headerAtAddons.bottom - 1);
+  }
+  await page.locator('.system-covers h2').evaluate(el => el.scrollIntoView({ block: 'start', inline: 'nearest' }));
+  await frames();
+  const covers = await rect('.system-covers h2');
+  const headerAtCovers = await rect('.site-header');
+  expect(covers.top).toBeGreaterThanOrEqual(headerAtCovers.bottom - 1);
+  await expectNoOverflow(page);
 });

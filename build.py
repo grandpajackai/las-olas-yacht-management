@@ -257,7 +257,7 @@ estimate_body += '<section class="content-section tight"><div class="wrap" id="e
 estimate_body += f'<script type="application/json" id="pricing-data">{payload}</script>'
 estimate_body += '<noscript><p class="catalog-note">The estimate runs in this browser and needs JavaScript. Nothing is sent either way. You can still read the program on the pricing page.</p></noscript>'
 estimate_body += draft_ribbon('/pricing/#notes')
-estimate_body += '<div class="estimate-shell"><div class="estimate-fields">'
+estimate_body += '<div class="estimate-stage"><div class="estimate-shell"><div class="estimate-fields">'
 estimate_body += '<div class="field"><label for="vessel-name">Vessel name</label><input id="vessel-name" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="words" placeholder="Your yacht’s name"></div>'
 estimate_body += '<div class="field"><label for="vessel-length">Length in feet</label><input id="vessel-length" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="52" aria-describedby="length-hint estimate-message"><p id="length-hint" class="sr-only">Length in feet, up to two decimal places.</p></div>'
 estimate_body += f'<div class="length-examples"><span>Try</span>{tries}</div>'
@@ -280,7 +280,7 @@ estimate_body += f'<div class="estimate-actions"><button type="button" class="bu
 estimate_body += '<p id="estimate-copy-status" role="status"></p><textarea id="estimate-summary" hidden readonly></textarea></div></div>'
 estimate_body += '<div class="addon-board"><div><h2 style="font-size:clamp(36px,4vw,56px)">Add an extra.</h2><p class="section-lead">Tap a card, use plus and minus, or drag the grip into the estimate. Extras are priced per visit, apart from the monthly fee.</p>'
 estimate_body += f'<div id="estimate-available">{addon_cards()}</div></div>'
-estimate_body += '<div id="estimate-drop" class="estimate-drop" aria-label="Add-ons on this estimate"><p class="drop-hint" id="drop-hint">Tap a service, or drag its grip here.</p><div id="estimate-selected"></div></div></div>'
+estimate_body += '<div id="estimate-drop" class="estimate-drop" aria-label="Add-ons on this estimate"><p class="drop-hint" id="drop-hint">Tap a service, or drag its grip here.</p><div id="estimate-selected"></div></div></div></div>'
 estimate_body += '<p id="estimate-live" class="sr-only" aria-live="polite"></p>'
 estimate_body += '<div class="estimate-dock" inert aria-hidden="true"><span><span class="dock-kicker">Program fee</span><span class="dock-name" data-dock-name>Per month</span></span><span class="dock-figures"><strong data-dock-total class="is-words">Add a length</strong><span data-dock-visit hidden></span></span></div>'
 estimate_body += link('Notes for this conversation', '/pricing/#notes')
@@ -309,12 +309,23 @@ access='''<section class="content-section"><div class="wrap privacy-content"><p>
 page('/accessibility/','Accessibility | Las Olas Yacht Management','Keyboard use, the vessel estimate, reduced motion, and responsive layout on the Las Olas Yacht Management website.',inner_hero('An experience for everyone','Access, <em>considered.</em>','Our approach to a clear, comfortable website experience.',[('Accessibility',None)])+access)
 pricing_target = (BASE_PATH + '/pricing/') if BASE_PATH else '/pricing/'
 refresh = f'<meta http-equiv="refresh" content="0;url={pricing_target}">'
+# October published these four addresses. Short names and hyphen variants
+# are covered too, so an old bookmark still reaches pricing.
 moved_pages = [
     ('/programs/', 'This address has moved | Las Olas Yacht Management', 'The former programs address now opens basic management pricing.', ['Moved']),
     ('/programs/essential-care/', 'An earlier care address has moved | Las Olas', 'An earlier care address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/essential/', 'A short care address has moved | Las Olas', 'A short care address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/essential-management/', 'A care-management address has moved | Las Olas', 'A care-management address now opens basic management pricing.', ['Moved', 'Pricing']),
     ('/programs/coastal-care/', 'A second care address has moved | Las Olas', 'A second earlier address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/coastal/', 'A short shore address has moved | Las Olas', 'A short shore address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/coastal-management/', 'A shore-management address has moved | Las Olas', 'A shore-management address now opens basic management pricing.', ['Moved', 'Pricing']),
     ('/programs/complete-management/', 'A management address has moved | Las Olas', 'A former management address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/complete/', 'A short management address has moved | Las Olas', 'A short management address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/complete-care/', 'A full-care address has moved | Las Olas', 'A full-care address now opens basic management pricing.', ['Moved', 'Pricing']),
     ('/programs/sportfish-care/', 'A vessel-care address has moved | Las Olas', 'A former vessel-care address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/sportfish/', 'A short vessel address has moved | Las Olas', 'A short vessel address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/sport-fish/', 'A spaced vessel address has moved | Las Olas', 'A spaced vessel address now opens basic management pricing.', ['Moved', 'Pricing']),
+    ('/programs/sport-fish-care/', 'A spaced vessel-care address has moved | Las Olas', 'A spaced vessel-care address now opens basic management pricing.', ['Moved', 'Pricing']),
 ]
 for moved_path, moved_title, moved_desc, moved_names in moved_pages:
     moved_body = inner_hero('Moved', 'This page<br><em>has moved.</em>', 'Basic management now lives on one pricing page.', [('Pricing', '/pricing/')], compact=True)
