@@ -382,3 +382,91 @@ test('estimate chrome leaves the fee, the selected add-on, and the last card cle
   expect(covers.top).toBeGreaterThanOrEqual(headerAtCovers.bottom - 1);
   await expectNoOverflow(page);
 });
+
+test('the length slider stays in step with the field, the keys, and the quick picks', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./estimate/');
+  await settle(page);
+  const slider = page.locator('#vessel-length-slider');
+  const length = page.locator('#vessel-length');
+  const total = page.locator('#estimate-total');
+  const readout = page.locator('#length-readout');
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Length not set');
+  await expect(readout).toHaveText('—');
+  await expect(total).toHaveText('Add a length');
+
+  async function dragTo(feet) {
+    await slider.scrollIntoViewIfNeeded();
+    const box = await slider.boundingBox();
+    const pad = 14;
+    const track = Math.max(1, box.width - pad * 2);
+    const x = box.x + pad + ((feet - 15) / 75) * track;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 1, { steps: 6 });
+    await page.mouse.up();
+    return Number(await slider.inputValue());
+  }
+
+  async function keyTo(feet) {
+    await slider.focus();
+    let current = Number(await slider.inputValue());
+    let guard = 0;
+    while (current !== feet && guard < 80) {
+      await page.keyboard.press(current < feet ? 'ArrowRight' : 'ArrowLeft');
+      current = Number(await slider.inputValue());
+      guard += 1;
+    }
+    await expect(slider).toHaveValue(String(feet));
+  }
+
+  const dragged = await dragTo(40);
+  expect(Math.abs(dragged - 40)).toBeLessThanOrEqual(4);
+  await expect(length).toHaveValue(String(dragged));
+  await expect(total).not.toHaveText('Add a length');
+  await keyTo(40);
+  await expect(length).toHaveValue('40');
+  await expect(readout).toHaveText('40 ft');
+  await expect(total).toHaveText('$2,400.00');
+  await expect(page.locator('#estimate-hours')).toHaveText('8 system-check hours / month');
+  await expect(page.locator('#estimate-app [data-bracket-id="b-40-60"]')).toHaveClass(/is-current/);
+
+  await keyTo(72);
+  await expect(length).toHaveValue('72');
+  await expect(readout).toHaveText('72 ft');
+  await expect(total).toHaveText('$5,040.00');
+  await expect(page.locator('#estimate-hours')).toHaveText('10 system-check hours / month');
+  await expect(page.locator('#estimate-app [data-bracket-id="b-60-80"]')).toHaveClass(/is-current/);
+
+  await page.locator('[data-addon-id="extra-wash"] .addon-plus').click();
+  await expect(page.locator('#estimate-lines')).toContainText('$576.00');
+  await length.fill('40');
+  await expect(slider).toHaveValue('40');
+  await expect(total).toHaveText('$2,400.00');
+  await expect(page.locator('#estimate-lines')).toContainText('$320.00');
+  await expect(page.locator('#estimate-visit')).toHaveText('$2,720.00');
+
+  await page.getByRole('button', { name: '70 ft' }).click();
+  await expect(slider).toHaveValue('70');
+  await expect(length).toHaveValue('70');
+  await expect(readout).toHaveText('70 ft');
+  await expect(total).toHaveText('$4,900.00');
+  await expect(page.locator('#estimate-app [data-bracket-id="b-60-80"]')).toHaveClass(/is-current/);
+
+  await page.getByRole('button', { name: '90 ft' }).click();
+  await expect(slider).toHaveValue('90');
+  await expect(total).toHaveText('Custom quote');
+
+  await slider.scrollIntoViewIfNeeded();
+  const sliderBox = await slider.boundingBox();
+  const headerBox = await page.locator('.site-header').boundingBox();
+  expect(sliderBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1);
+  expect(sliderBox.x).toBeGreaterThanOrEqual(-1);
+  expect(sliderBox.x + sliderBox.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
+  if (info.project.name === 'mobile') {
+    const dockBox = await page.locator('.estimate-dock').boundingBox();
+    expect(sliderBox.y + sliderBox.height).toBeLessThanOrEqual(dockBox.y + 1);
+  }
+  await expectNoOverflow(page);
+});
