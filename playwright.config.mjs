@@ -5,7 +5,7 @@ const baseURL = `http://127.0.0.1:${port}/las-olas-yacht-management/`;
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: 'e2e.spec.mjs',
+  testMatch: ['e2e.spec.mjs', 'walkthrough.spec.mjs'],
   timeout: 120000,
   fullyParallel: false,
   workers: 1,

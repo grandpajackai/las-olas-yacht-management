@@ -137,6 +137,10 @@ class Audit:
         normalized = posixpath.normpath(unquote(url.path))
         prefix = self.base_path.rstrip("/")
         if prefix and normalized != prefix and not normalized.startswith(prefix + "/"):
+            # A full URL on this host can point at another site, such as the owner app.
+            # Root-relative links still have to stay inside this site.
+            if parsed_raw.scheme in {"http", "https"} and parsed_raw.netloc:
+                return None
             self.fail(where, f"URL escapes site base path {prefix}/: {raw}")
             return None
         relative = normalized[len(prefix):].lstrip("/")

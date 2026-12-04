@@ -12,6 +12,7 @@ This static review site uses original editorial copy, a deep teal / ivory / gold
 - `journal.json` holds the ownership articles.
 - `docs/assets/site.css` and `docs/assets/site.js` contain the visual system and interactions. Edit these files directly; the generator preserves them.
 - GitHub Pages publishes `main` → `/docs`. Push regenerated pages after changes.
+- `/walkthrough/` is an unlisted meeting guide. It is omitted from the public navigation and footer. Reactions stay in the browser until cleared, and export downloads a file. Nothing is sent.
 
 ```sh
 python3 build.py
@@ -31,4 +32,4 @@ The inquiry form creates a text brief locally and offers download and clipboard 
 
 The clean text wordmark follows the supplied brand reference. Illustrative yacht images were created with OpenAI ImageGen for this design and do not depict actual clients, projects, or a company fleet. Cormorant Garamond and DM Sans are self-hosted, with their license files in `docs/assets/`.
 
-No website analytics, advertising trackers, remote fonts, or persistent inquiry storage are added. This repository contains only the website source and public review assets; it excludes the original hosting configuration and unrelated project files.
+No website analytics, advertising trackers, or remote fonts are added. Inquiry details are not stored. The unlisted walkthrough is the one page that keeps notes in the browser, and it does not send them. This repository contains only the website source and public review assets; it excludes the original hosting configuration and unrelated project files.
