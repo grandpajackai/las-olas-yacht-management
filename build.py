@@ -8,7 +8,7 @@ OUT = ROOT / 'docs'
 ORIGIN = os.environ.get('SITE_URL', 'https://grandpajackai.github.io/las-olas-yacht-management').rstrip('/')
 BASE_PATH = urlsplit(ORIGIN).path.rstrip('/')
 REVIEW_PREVIEW = os.environ.get('REVIEW_PREVIEW', '1') != '0'
-ASSET_VERSION = hashlib.sha256(b''.join((OUT / 'assets' / name).read_bytes() for name in ['site.css', 'site.js', 'pricing-engine.js'])).hexdigest()[:12]
+ASSET_VERSION = hashlib.sha256(b''.join((OUT / 'assets' / name).read_bytes() for name in ['site.css', 'site.js', 'pricing-engine.js', 'walkthrough.js'])).hexdigest()[:12]
 DATA = json.loads((ROOT / 'content.json').read_text())
 PRICING = json.loads((ROOT / 'pricing.json').read_text())
 SERVICES, OWNERS = DATA['services'], DATA['owners']
@@ -194,7 +194,7 @@ def page(path, title, desc, body, schema=None, extra_head='', body_class='', cru
     # route, image, icon and preload inside that prefix, including the 404 page.
     if BASE_PATH:
         doc = re.sub(r'(\b(?:href|src)=\")/(?!/)', lambda match: match[1] + BASE_PATH + '/', doc)
-    for asset in ['site.css', 'site.js', 'pricing-engine.js']:
+    for asset in ['site.css', 'site.js', 'pricing-engine.js', 'walkthrough.js']:
         doc = doc.replace('/assets/' + asset + '"', '/assets/' + asset + '?v=' + ASSET_VERSION + '"')
     if REVIEW_PREVIEW and path != '/404/':
         doc = doc.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
@@ -303,9 +303,9 @@ estimate_link=link('Price a yacht first','/estimate/')
 form=f'''<section class="content-section"><div class="wrap contact-layout"><div class="contact-info"><span class="eyebrow">Begin with a few details</span><h2>Your yacht.<br>Your plans.<br><em>Our starting point.</em></h2><p>Tell us where your vessel calls home, how you spend time aboard, and the support you have in mind. The more we understand, the more considered the plan can be.</p><div class="mid-cta">{estimate_link}</div><div class="contact-note"><h3>Fort Lauderdale, Florida</h3><p>Yacht care and management shaped for life in South Florida.</p></div><div class="contact-note"><h3>Prepare your inquiry</h3><p>This preview creates a downloadable inquiry brief. It does not send a request. Direct contact details will be added before public launch.</p></div></div><form class="inquiry-form" id="inquiry-form"><div class="field"><label for="name">Full name *</label><input id="name" name="name" autocomplete="name" required maxlength="100"></div><div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="150"></div><div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div><div class="field"><label for="vessel">Yacht make / model *</label><input id="vessel" name="vessel" placeholder="e.g. Princess V65" required maxlength="150"></div><div class="field"><label for="length">Vessel length</label><input id="length" name="length" placeholder="e.g. 65 ft" maxlength="40"></div><div class="field"><label for="location">Home berth / location</label><input id="location" name="location" placeholder="Marina or area" maxlength="150"></div><div class="field"><label for="interest">I’m interested in *</label><select id="interest" name="interest" required><option value="">Select a service</option>{options}</select></div><div class="field"><label for="timing">Preferred timing</label><select id="timing" name="timing"><option value="">Select an option</option><option>As soon as available</option><option>Within the next month</option><option>Planning for the season</option><option>Exploring my options</option></select></div><div class="field full"><label for="message">What would you like us to know?</label><textarea id="message" name="message" placeholder="Your plans, current needs, and the details that matter to you." maxlength="4000"></textarea></div><div class="form-footer"><p>Your details remain in this browser session and are included only in the brief you choose to download. <a href="/privacy/" style="text-decoration:underline">Privacy information</a></p><button id="inquiry-submit" type="submit" class="button" disabled>Prepare my inquiry{ARROW}</button><noscript><p style="margin-top:15px">Enable JavaScript to prepare your downloadable inquiry. No information has been sent.</p></noscript></div><div id="form-result" class="form-result" hidden tabindex="-1" role="status"><h3>Your inquiry brief is ready.</h3><p>No inquiry has been sent. Download the brief to keep your details together for the consultation.</p><a class="button" id="download-inquiry" download="Las-Olas-Yacht-Inquiry.txt" href="#">Download inquiry{ARROW}</a><button class="text-link" id="copy-inquiry" type="button" style="background:none;border-top:0;border-left:0;border-right:0">Copy details{ARROW}</button></div></form></div></section>'''
 page('/contact/','Discuss Your Yacht | Las Olas Yacht Management','Prepare an inquiry for Las Olas in Fort Lauderdale, or start with a vessel estimate. The form stays in your browser and does not send.',inner_hero('A conversation is the first step','Let’s make more<br>of your <em>time aboard.</em>','Every thoughtful plan begins with understanding your yacht. Prepare a few details to begin the conversation.',[('Contact',None)])+form)
 
-privacy='''<section class="content-section"><div class="wrap privacy-content"><p>This policy describes the current public review preview of the Las Olas Yacht Management website. It will be updated when direct inquiry delivery or additional services are connected.</p><h2>Information you enter</h2><p>The inquiry form processes the details you enter in your browser to create a downloadable text brief. The form does not transmit those details to Las Olas Yacht Management or save them in browser storage. If you choose Copy details, the brief is placed on your device clipboard. Downloaded files remain under your control.</p><h2>Website hosting</h2><p>This public review website is hosted on GitHub Pages. GitHub may process technical information needed to deliver and secure the website, such as network request information. Anyone with the link can view this preview. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" style="text-decoration:underline">GitHub’s privacy statement</a> for information about the hosting provider.</p><h2>Cookies and external resources</h2><p>This website does not add analytics, advertising trackers, or marketing cookies. Fonts and imagery are hosted with the website. The hosting platform may use information necessary to provide access and security.</p><h2>Images and editorial content</h2><p>Yacht photographs are illustrative images created for the site design. They do not depict a represented client vessel, completed project, or company fleet. Journal content provides general ownership planning perspectives.</p><h2>Vessel estimate</h2><p>The vessel estimate runs in your browser. The yacht name, length, and add-ons you enter are not transmitted and are not saved in browser storage. A download or a copy, if you use one, stays on your device. The figures in that estimate are a working draft.</p><h2>Questions</h2><p>Business contact information will be provided before public launch. Please avoid submitting sensitive information in this preview.</p></div></section>'''
+privacy='''<section class="content-section"><div class="wrap privacy-content"><p>This policy describes the current public review preview of the Las Olas Yacht Management website. It will be updated when direct inquiry delivery or additional services are connected.</p><h2>Information you enter</h2><p>The inquiry form processes the details you enter in your browser to create a downloadable text brief. The form does not transmit those details to Las Olas Yacht Management or save them in browser storage. If you choose Copy details, the brief is placed on your device clipboard. Downloaded files remain under your control.</p><h2>Website hosting</h2><p>This public review website is hosted on GitHub Pages. GitHub may process technical information needed to deliver and secure the website, such as network request information. Anyone with the link can view this preview. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" style="text-decoration:underline">GitHub’s privacy statement</a> for information about the hosting provider.</p><h2>Cookies and external resources</h2><p>This website does not add analytics, advertising trackers, or marketing cookies. Fonts and imagery are hosted with the website. The hosting platform may use information necessary to provide access and security.</p><h2>Images and editorial content</h2><p>Yacht photographs are illustrative images created for the site design. They do not depict a represented client vessel, completed project, or company fleet. Journal content provides general ownership planning perspectives.</p><h2>Vessel estimate</h2><p>The vessel estimate runs in your browser. The yacht name, length, and add-ons you enter are not transmitted and are not saved in browser storage. A download or a copy, if you use one, stays on your device. The figures in that estimate are a working draft.</p><h2>Meeting notes</h2><p>The private walkthrough can keep your reactions and notes in this browser so they are still here if you refresh the page. Export downloads a file to your device. Those notes are not transmitted.</p><h2>Questions</h2><p>Business contact information will be provided before public launch. Please avoid submitting sensitive information in this preview.</p></div></section>'''
 page('/privacy/','Privacy Information | Las Olas Yacht Management','How the Las Olas review site handles an inquiry, the vessel estimate, hosting, and illustrative imagery.',inner_hero('Clear by design','Privacy <em>information.</em>','How this website preview handles your information.',[('Privacy',None)])+privacy)
-access='''<section class="content-section"><div class="wrap privacy-content"><p>We aim to make the Las Olas website comfortable to use with a keyboard, screen reader, or touch device.</p><h2>Navigation and readability</h2><p>The site includes a skip-to-content link, structured headings, descriptive link labels, visible keyboard focus, text alternatives for meaningful images, and responsive layouts that adjust to smaller screens.</p><h2>Motion preferences</h2><p>The homepage yacht journey responds to scrolling. When your device requests reduced motion, the yacht stays still and the stage controls remain available to explore the content.</p><h2>Interactive elements</h2><p>Frequently asked questions use native expandable controls. The vessel estimate accepts keyboard input: type a length, and use the add and remove buttons for extras. Dragging is optional and is not required. Form fields have visible labels, and required information is identified in text. The inquiry form and the estimate do not send information to a server.</p><h2>Ongoing improvements</h2><p>Accessibility is part of the site’s continuing development. We welcome feedback on barriers encountered when using the site. A direct business contact channel will be added before public launch.</p></div></section>'''
+access='''<section class="content-section"><div class="wrap privacy-content"><p>We aim to make the Las Olas website comfortable to use with a keyboard, screen reader, or touch device.</p><h2>Navigation and readability</h2><p>The site includes a skip-to-content link, structured headings, descriptive link labels, visible keyboard focus, text alternatives for meaningful images, and responsive layouts that adjust to smaller screens.</p><h2>Motion preferences</h2><p>The homepage yacht journey responds to scrolling. When your device requests reduced motion, the yacht stays still and the stage controls remain available to explore the content.</p><h2>Interactive elements</h2><p>Frequently asked questions use native expandable controls. The vessel estimate accepts keyboard input: type a length, and use the add and remove buttons for extras. Dragging is optional and is not required. Form fields have visible labels, and required information is identified in text. The meeting walkthrough uses labeled choices and a notes field. Those notes stay in the browser and can be downloaded. They are not sent. The inquiry form and the estimate do not send information to a server.</p><h2>Ongoing improvements</h2><p>Accessibility is part of the site’s continuing development. We welcome feedback on barriers encountered when using the site. A direct business contact channel will be added before public launch.</p></div></section>'''
 page('/accessibility/','Accessibility | Las Olas Yacht Management','Keyboard use, the vessel estimate, reduced motion, and responsive layout on the Las Olas Yacht Management website.',inner_hero('An experience for everyone','Access, <em>considered.</em>','Our approach to a clear, comfortable website experience.',[('Accessibility',None)])+access)
 pricing_target = (BASE_PATH + '/pricing/') if BASE_PATH else '/pricing/'
 refresh = f'<meta http-equiv="refresh" content="0;url={pricing_target}">'
@@ -320,6 +320,148 @@ for moved_path, moved_title, moved_desc, moved_names in moved_pages:
     moved_body = inner_hero('Moved', 'This page<br><em>has moved.</em>', 'Basic management now lives on one pricing page.', [('Pricing', '/pricing/')], compact=True)
     moved_body += '<div class="wrap content-section">' + button('Continue to pricing', '/pricing/') + '</div>'
     page(moved_path, moved_title, moved_desc, moved_body, extra_head=refresh, crumb_names=moved_names)
+
+def walk_open(label, url):
+    return f'<a class="button walk-open" href="{E(url)}" target="_blank" rel="noopener noreferrer">{E(label)}{ARROW}</a>'
+
+WALK_STEPS = [
+    {
+        'id': 'welcome',
+        'num': '01',
+        'title': 'Welcome',
+        'why': 'So either of you can move through this without a guide.',
+        'body': 'This is Las Olas, gathered in one place: the program, an estimate for your yacht, the owners, and the app. Open a step, mark Love it, Change, or Question, and leave a note if you wish. Your notes stay in this browser until you export them.',
+        'links': [('/', 'Open the site')],
+        'image': 'welcome.webp',
+        'alt': 'The Las Olas homepage, with a yacht on the water.',
+    },
+    {
+        'id': 'pricing',
+        'num': '02',
+        'title': 'One program, priced by the foot',
+        'why': 'The fee follows the yacht, not a menu of packages.',
+        'body': 'There is a single management program. Three brackets. The monthly fee follows length, beam, and decks.',
+        'links': [('/pricing/', 'Open pricing')],
+        'image': 'pricing.webp',
+        'alt': 'The pricing page, with three per-foot brackets.',
+    },
+    {
+        'id': 'estimate',
+        'num': '03',
+        'title': 'Your yacht, your estimate',
+        'why': 'You can see a real month, for a real length, right now.',
+        'body': 'Try it. Open the estimate, enter a 52 ft yacht, and add one extra wash. The large number is the monthly program fee. An extra sits below it, and the visit total is labeled on its own.',
+        'links': [('/estimate/', 'Open the estimate')],
+        'image': 'estimate.webp',
+        'alt': 'An estimate for a 52-foot yacht, with one extra wash added.',
+    },
+    {
+        'id': 'owners',
+        'num': '04',
+        'title': 'Captain and mechanic',
+        'why': 'The people who own the company do the work.',
+        'body': 'One owner is a captain. One owner is a mechanic. The names and photographs are still to come.',
+        'links': [('/about/', 'Open the story')],
+        'image': 'about.webp',
+        'alt': 'The approach page, with the captain and the mechanic.',
+    },
+    {
+        'id': 'app',
+        'num': '05',
+        'title': 'The client app',
+        'why': 'The same care, visible from your phone.',
+        'body': 'Open the app, choose Yacht owner, then Enter the preview. The vessels and records are samples for this conversation. Spend a moment on Your plan, Approvals, and Service history.',
+        'links': [('https://grandpajackai.github.io/las-olas-client-portal/', 'Open the app')],
+        'image': 'portal.webp',
+        'alt': 'The owner app on Your plan, with sample records for this conversation.',
+    },
+    {
+        'id': 'site',
+        'num': '06',
+        'title': 'The full website',
+        'why': 'The rest of the care, when you want to wander.',
+        'body': 'Services is the work around the yacht. The journal is a quieter set of notes on ownership. Open either one.',
+        'links': [('/services/', 'Open services'), ('/journal/', 'Open the journal')],
+        'image': 'services.webp',
+        'alt': 'The services page, covering care around the yacht.',
+    },
+    {
+        'id': 'notes',
+        'num': '07',
+        'title': 'Notes for this conversation',
+        'why': 'What we will confirm together, in plain view.',
+        'body': 'A short list: the brackets, the monthly basis, hours on larger yachts, and a few practical questions. Figures marked Draft are still open.',
+        'links': [('/pricing/#notes', 'Open the notes')],
+        'image': 'notes.webp',
+        'alt': 'The notes for this conversation, on the pricing page.',
+    },
+    {
+        'id': 'next',
+        'num': '08',
+        'title': 'What’s next',
+        'why': 'A clear close, once this feels right.',
+        'body': 'Share the owners’ real names and photographs. Confirm the figures in the notes. Then we prepare the site to meet the public.',
+        'links': [('/contact/', 'Open a conversation')],
+        'image': 'next.webp',
+        'alt': 'The page for discussing a yacht.',
+    },
+]
+
+def walkthrough_page():
+    chips = {'welcome': 'Welcome', 'pricing': 'Pricing', 'estimate': 'Estimate', 'owners': 'The owners', 'app': 'The app', 'site': 'The site', 'notes': 'Notes', 'next': 'What’s next'}
+    jumps = ''.join(f'<a href="#step-{step["id"]}"><span>{step["num"]}</span> {E(chips[step["id"]])}</a>' for step in WALK_STEPS)
+    cards = []
+    for index, step in enumerate(WALK_STEPS):
+        opens = ''.join(walk_open(label, url) for url, label in step['links'])
+        primary = step['links'][0][0]
+        loading = 'eager' if index == 0 else 'lazy'
+        cards.append(f'''<li class="walk-step" id="step-{step["id"]}" data-step="{step["id"]}">
+          <p class="walk-num">{step["num"]}</p>
+          <a class="walk-shot" href="{E(primary)}" target="_blank" rel="noopener noreferrer">
+            <img src="/assets/walkthrough/{step["image"]}" alt="{E(step["alt"])}" width="960" height="570" loading="{loading}" decoding="async">
+          </a>
+          <div class="walk-copy">
+            <h2>{E(step["title"])}</h2>
+            <p class="walk-why"><span class="walk-why-label">Why this matters</span>{E(step["why"])}</p>
+            <p>{E(step["body"])}</p>
+            <div class="walk-opens">{opens}</div>
+            <form class="walk-feedback">
+              <fieldset>
+                <legend>Your reaction</legend>
+                <div class="walk-choices">
+                  <label class="walk-choice"><input type="radio" name="reaction-{step["id"]}" value="love"> <span>Love it</span></label>
+                  <label class="walk-choice"><input type="radio" name="reaction-{step["id"]}" value="change"> <span>Change</span></label>
+                  <label class="walk-choice"><input type="radio" name="reaction-{step["id"]}" value="question"> <span>Question</span></label>
+                </div>
+              </fieldset>
+              <label class="walk-notes-label" for="notes-{step["id"]}">Notes</label>
+              <textarea id="notes-{step["id"]}" name="notes" rows="3" maxlength="2000" autocomplete="off" placeholder="A line for this conversation."></textarea>
+            </form>
+          </div>
+        </li>''')
+    export_icon = DOWNLOAD_ICON
+    hero = f'''<section class="walk-hero"><div class="wrap">
+      <span class="eyebrow">For this conversation</span>
+      <h1>A walk through <em>Las Olas.</em></h1>
+      <p class="walk-lead">Eight steps. Open any page, leave a note, and take your notes with you.</p>
+      <nav class="walk-jump" aria-label="Steps">{jumps}</nav>
+      <div class="walk-hero-actions">
+        <button type="button" class="button light" data-walk-export>Export my feedback{export_icon}</button>
+        <p class="walk-status" id="walk-status" data-walk-status role="status"></p>
+      </div>
+      <noscript><p class="walk-noscript">Every step can still be opened. Saving notes on this page needs JavaScript.</p></noscript>
+    </div></section>'''
+    board = f'''<section class="walk-board"><div class="wrap">
+      <ol class="walk-steps">{''.join(cards)}</ol>
+      <div class="walk-close">
+        <p>Your notes stay in this browser. Nothing is sent.</p>
+        <button type="button" class="button" data-walk-export>Export my feedback{export_icon}</button>
+        <p class="walk-status" data-walk-status aria-hidden="true"></p>
+      </div>
+    </div></section>'''
+    page('/walkthrough/', 'A Walk Through Las Olas | Yacht Management', 'A private walk through Las Olas: the program, a vessel estimate, the owners, and the owner app. Notes stay in this browser.', hero + board, extra_head='<script src="/assets/walkthrough.js" defer></script>', body_class='page-walkthrough', crumb_names=['Walkthrough'])
+
+walkthrough_page()
 
 sitemap='<section class="content-section"><div class="wrap sitemap-grid"><div><h2>Explore Las Olas</h2>'+''.join(f'<a href="{url}">{label}</a>' for label,url in [('Home','/'),('Our approach','/about/'),('Pricing','/pricing/'),('Vessel estimate','/estimate/'),('The journal','/journal/'),('Contact','/contact/'),('Privacy','/privacy/'),('Accessibility','/accessibility/')])+'</div><div><h2>Yacht services</h2><a href="/services/">All services</a>'+''.join(f'<a href="/services/{s["slug"]}/">{E(s["short"])}</a>' for s in SERVICES)+'</div><div><h2>Basic management</h2><a href="/pricing/">The program</a><a href="/pricing/#brackets">Per-foot brackets</a><a href="/pricing/#included">What is included</a><a href="/pricing/#why-brackets">Why the brackets exist</a><a href="/pricing/#notes">Notes for this conversation</a><a href="/estimate/">Vessel estimate</a><a href="/pricing.json">Pricing data (JSON)</a></div></div></section>'
 page('/sitemap/','Website Sitemap | Las Olas Yacht Management','Find yacht services, basic management pricing, the vessel estimate, and journal articles on the Las Olas website.',inner_hero('Find your course','Explore <em>Las Olas.</em>','A clear view of every page.',[('Sitemap',None)])+sitemap)

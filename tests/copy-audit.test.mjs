@@ -16,7 +16,15 @@ const banned = [
   /Needs Las Olas confirmation/i,
   /To confirm with Las Olas/i,
   /was not stated/i,
-  /these totals are wrong/i
+  /these totals are wrong/i,
+  /\bstinc\b/i,
+  /\bralfy\b/i,
+  /\bevol\b/i,
+  /gil marketing/i,
+  /brandon/i,
+  /demo filler/i,
+  /DemoHarbor/i,
+  /\binternal\b/i
 ];
 
 function walk(directory) {
