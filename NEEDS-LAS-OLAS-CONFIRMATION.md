@@ -52,7 +52,7 @@ What the site now shows, from the decisions for that walkthrough:
 - The estimate selects the package from the length, shows it as “Your package,” leads with the monthly total, keeps the per-foot price small, and does not show the length × rate line, the edge-rule sentence, or the other packages. A budgetary line says it is not a final quote, and that Las Olas will call, send a proposal, and ask for a signature when the owner is ready.
 - The inquiry form sits under the estimate, with the length, package, and monthly total filled in. “I’m interested in” is a set of checkboxes on that form and on the contact form. The brief is still prepared in the browser. This preview doesn’t send yet. No form service was added.
 - Jake Marcusky is shown as Partner and Captain. Nelson Pastor is shown as Partner and Multi-Marine Specialist. The portraits are the approved AI headshots, cropped to the 4:5 frames. The real uniform photos are not used. Nelson’s introduction is Las Olas’s wording, lightly edited, without the comparison to other firms. Jake’s introduction is the draft from his résumé, with no past yacht or employer names and no private details.
-- Service descriptions use the handwritten notes: interior care, exterior detailing, system checks with a basic diagnosis and a report, captain and crew pricing with hand-selected crew, concierge (trip planning, refueling, scheduling, special events), and a basic hurricane plan based on the insurance contract’s needs. Project management is unchanged. The site still says services outside the package are quoted separately.
+- Service descriptions use the handwritten notes: interior care, exterior detailing, system checks with a basic diagnosis and a report, captain and crew, concierge (trip planning, refueling, scheduling, special events), and a basic hurricane plan based on the insurance contract’s needs. Project management is unchanged. The site still says services outside the package are quoted separately. Captain and crew now reads “Fair, upfront pricing for captain and crew we hand-select ourselves.” That wording still needs Las Olas confirmation.
 - The homepage explains the owner app with the features the preview actually has, and says the records are samples. The services page links to that section.
 
 Still open with Las Olas:
@@ -62,7 +62,7 @@ Still open with Las Olas:
 - Which phone or email “Questions? Reach out” should use.
 - Whether the price per foot should stay visible. It is on the page for now.
 - Whether the “why the packages differ” explanation should stay. It is still on the pricing page. The edge-rule sentence is on the pricing page only, not on the estimate.
-- The first words of the captain-and-crew note were unclear. The site uses “Captain and crew pricing with our hand-selected crew.”
+- Jake’s handwritten note for captain and crew reads “Fair captain and crew pricing with our hand-selected crew.” Brandon asked for cleaner wording. The site now says “Fair, upfront pricing for captain and crew we hand-select ourselves.” That wording needs Las Olas confirmation.
 - Jake’s introduction is a draft and needs his approval. Nelson’s edited introduction and both portraits need Las Olas approval before anything is public.
 - Whether each listed service sits inside a package or stays quoted separately. The site keeps the separate-quote note.
 - Whether app access is included while the app is a preview.
