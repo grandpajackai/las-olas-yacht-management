@@ -44,7 +44,11 @@ test('generated pages stay noindex and do not name the retired tiers', () => {
     const html = readFileSync(file, 'utf8');
     assert.match(html, /name="robots" content="noindex/, file);
     const copy = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\s(?:href|src|content)="[^"]*"/gi, '');
-    for (const pattern of banned) assert.doesNotMatch(copy, pattern, file);
+    const patterns = file.endsWith(`${join('walkthrough', 'index.html')}`)
+      ? banned.filter(pattern => pattern.source !== 'brandon')
+      : banned;
+    for (const pattern of patterns) assert.doesNotMatch(copy, pattern, file);
+    assert.doesNotMatch(copy, /\bmechanic\b/i, file);
   }
   const robots = readFileSync(join(root, 'docs', 'robots.txt'), 'utf8');
   assert.doesNotMatch(robots, /Sitemap:/i);
@@ -60,4 +64,9 @@ test('the public pricing file matches the source file', () => {
   assert.deepEqual(data.brackets.map(item => item.rateCentsPerFoot), [5000, 6000, 7000]);
   assert.equal(data.brackets[2].hoursStatus, 'placeholder');
   assert.equal(data.priceBasis.status, 'assumption');
+  assert.equal(data.included.find(item => item.id === 'washes').name, 'Two washdowns a month');
+  assert.equal(data.program.name, 'Basic management');
+  assert.match(data.program.summary, /three packages/i);
+  assert.doesNotMatch(source, /Three exterior washes|ladder of packages/);
+  assert.doesNotMatch(source, /\bmechanic\b/i);
 });

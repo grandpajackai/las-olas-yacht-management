@@ -257,29 +257,49 @@
   }
 
   function setupInquiry() {
-    const form = document.getElementById('inquiry-form');
-    if (!form) return;
-    const result = document.getElementById('form-result');
-    const download = document.getElementById('download-inquiry');
-    const copy = document.getElementById('copy-inquiry');
+    document.querySelectorAll('form.inquiry-form').forEach(bindInquiryForm);
+  }
+
+  function bindInquiryForm(form) {
+    const result = form.querySelector('.form-result');
+    const download = form.querySelector('[data-inquiry-download]');
+    const copy = form.querySelector('[data-inquiry-copy]');
+    const submit = form.querySelector('button[type="submit"]');
     let brief = '';
     let downloadUrl = '';
     let copyStatus;
 
-    const interest = form.elements.namedItem('interest');
-    const requestedInterest = new URLSearchParams(window.location.search).get('interest');
     const normalize = value => value.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
-    const requiredText = ['name', 'vessel'].map(name => form.elements.namedItem(name)).filter(Boolean);
-    requiredText.forEach(field => field.addEventListener('input', () => field.setCustomValidity('')));
-    if (interest instanceof HTMLSelectElement && requestedInterest) {
+    const interestBoxes = Array.from(form.querySelectorAll('input[name="interest"]'));
+    const requestedInterest = new URLSearchParams(window.location.search).get('interest');
+    if (requestedInterest) {
       const requested = normalize(requestedInterest);
-      const option = Array.from(interest.options).find(item => item.value && (normalize(item.value) === requested || normalize(item.textContent) === requested));
-      if (option) interest.value = option.value;
+      interestBoxes.forEach(box => {
+        if (normalize(box.value) === requested) box.checked = true;
+      });
     }
+    const requiredText = ['name', 'vessel'].map(name => form.elements.namedItem(name)).filter(field => field instanceof HTMLInputElement);
+    requiredText.forEach(field => field.addEventListener('input', () => field.setCustomValidity('')));
+
+    function interestOk() {
+      return interestBoxes.some(box => box.checked);
+    }
+    function setInterestValidity() {
+      if (!interestBoxes.length) return;
+      interestBoxes[0].setCustomValidity(interestOk() ? '' : 'Select at least one.');
+    }
+    interestBoxes.forEach(box => box.addEventListener('change', setInterestValidity));
 
     function fieldValue(name) {
       const field = form.elements.namedItem(name);
       if (!field) return 'Not provided';
+      if (typeof RadioNodeList !== 'undefined' && field instanceof RadioNodeList) {
+        const chosen = Array.from(field).filter(item => item.checked).map(item => String(item.value || '').trim()).filter(Boolean);
+        return chosen.length ? chosen.join(', ') : 'Not provided';
+      }
+      if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+        return field.checked ? field.value.trim() : 'Not provided';
+      }
       const value = String(field.value || '').trim();
       if (!value) return 'Not provided';
       if (field instanceof HTMLSelectElement) return (field.selectedOptions[0]?.textContent || value).trim();
@@ -291,19 +311,25 @@
       requiredText.forEach(field => {
         field.setCustomValidity(field.value.trim() ? '' : 'Please enter this information.');
       });
+      setInterestValidity();
       if (!form.reportValidity()) return;
       const fields = [
         ['Name', 'name'], ['Email', 'email'], ['Phone', 'phone'],
-        ['Vessel', 'vessel'], ['Vessel length', 'length'], ['Vessel location', 'location'],
+        ['Vessel', 'vessel'], ['Vessel length', 'length'], ['Home berth', 'location'],
+        ['Package', 'package'], ['Monthly estimate', 'estimate'],
         ['Interested in', 'interest'], ['Preferred timing', 'timing']
-      ];
-      brief = [
+      ].filter(([, name]) => form.elements.namedItem(name));
+      const lines = [
         'LAS OLAS YACHT MANAGEMENT', 'INQUIRY BRIEF', '',
         `Prepared: ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}`,
-        'Prepared in your browser. No inquiry has been sent.', '',
+        'This preview doesn’t send yet. No inquiry has been sent.', '',
         ...fields.map(([label, name]) => `${label}: ${fieldValue(name)}`),
         '', 'Message:', fieldValue('message'), ''
-      ].join('\n');
+      ];
+      if (form.elements.namedItem('estimate')) {
+        lines.push('Budgetary estimate, not a final quote. We’ll call you, send a proposal, and you sign when ready.', '');
+      }
+      brief = lines.join('\n');
 
       if (downloadUrl) URL.revokeObjectURL(downloadUrl);
       downloadUrl = URL.createObjectURL(new Blob([brief], { type: 'text/plain;charset=utf-8' }));
@@ -367,7 +393,6 @@
         copyStatus.textContent = copied ? 'Brief copied to your clipboard.' : 'Copy is unavailable in this browser. Use Download brief to save your inquiry.';
       });
     }
-    const submit = document.getElementById('inquiry-submit');
     if (submit instanceof HTMLButtonElement) submit.disabled = false;
   }
 
@@ -388,7 +413,6 @@
     const total = document.getElementById('estimate-total');
     const message = document.getElementById('estimate-message');
     const bracketEl = document.getElementById('estimate-bracket');
-    const formula = document.getElementById('estimate-formula');
     const hours = document.getElementById('estimate-hours');
     const unit = document.getElementById('estimate-unit');
     const linesEl = document.getElementById('estimate-lines');
@@ -459,10 +483,13 @@
       if (result.kind === 'priced') {
         const extras = addonCents(result);
         lines.push(
-          'Bracket: ' + result.bracketLabel,
+          'Package: ' + result.bracketLabel,
           'Rate: ' + formatUSD(result.rateCentsPerFoot) + ' per ft',
           'Program fee: ' + formatUSD(result.programCents) + ' per month',
-          'System-check hours: ' + result.hours + ' per month' + (result.hoursStatus === 'placeholder' ? ' (draft)' : '')
+          'System-check hours: ' + result.hours + ' per month' + (result.hoursStatus === 'placeholder' ? ' (draft)' : ''),
+          'Two washdowns a month',
+          'A visit report sent to the owner after each visit, in the app',
+          'Budgetary estimate, not a final quote. We will call you, send a proposal, and you sign when ready.'
         );
         if (result.lines.length) {
           lines.push('', 'Add-ons, per visit (draft prices):');
@@ -513,7 +540,7 @@
       const name = state.name;
       const extras = addonCents(result);
       const visitCents = result.kind === 'priced' ? result.programCents + extras : null;
-      if (heading) heading.textContent = name ? 'Estimate for ' + name : 'Program fee';
+      if (heading) heading.textContent = name ? 'Estimate for ' + name : 'Monthly total';
       total.dataset.estimateKind = result.kind;
       if (result.kind === 'priced') {
         total.textContent = formatUSD(result.programCents);
@@ -524,15 +551,27 @@
       }
       if (message) message.textContent = result.kind === 'priced' ? '' : (result.message || '');
       if (bracketEl) bracketEl.textContent = (result.kind === 'priced' || result.kind === 'custom') ? (result.bracketLabel || '') : '';
-      if (formula) formula.textContent = result.kind === 'priced' ? result.lengthLabel + ' × ' + formatUSD(result.rateCentsPerFoot) + ' per ft' : '';
-      if (unit) unit.textContent = result.kind === 'priced' ? 'Program fee, per month' : '';
+      const period = document.getElementById('estimate-period');
+      if (period) period.textContent = result.kind === 'priced' ? 'per month' : '';
+      if (unit) unit.textContent = result.kind === 'priced' ? formatUSD(result.rateCentsPerFoot) + ' per ft' : '';
+      const yourPackage = document.getElementById('your-package');
+      const includes = document.getElementById('package-includes');
+      const chip = document.getElementById('package-chip');
+      if (yourPackage) {
+        const selected = result.kind === 'priced';
+        const custom = result.kind === 'custom';
+        yourPackage.hidden = !(selected || custom);
+        yourPackage.dataset.bracketId = selected ? (result.bracketId || '') : '';
+        yourPackage.classList.toggle('is-current', selected);
+        if (chip) chip.textContent = selected ? 'Your package' : 'Custom quote';
+        if (includes) includes.hidden = !selected;
+      }
       if (hours) {
-        if (result.kind === 'priced') hours.textContent = result.hours + ' system-check hours / month';
-        else if (result.kind === 'custom') hours.textContent = 'Hours are part of the custom quote';
+        if (result.kind === 'priced') hours.textContent = result.hours + ' system-check hours a month';
         else hours.textContent = '';
       }
       const hoursDraft = document.getElementById('estimate-hours-draft');
-      if (hoursDraft) hoursDraft.hidden = !(result.kind === 'priced' && result.hoursStatus === 'placeholder');
+      if (hoursDraft) hoursDraft.hidden = true;
       const addonLine = document.getElementById('estimate-addons');
       const visitLabel = document.getElementById('estimate-visit-label');
       const visit = document.getElementById('estimate-visit');
@@ -556,9 +595,6 @@
           linesEl.appendChild(item);
         });
       }
-      app.querySelectorAll('[data-bracket-id]').forEach(card => {
-        card.classList.toggle('is-current', Boolean(result.bracketId) && card.dataset.bracketId === result.bracketId);
-      });
       lengthInput.setAttribute('aria-invalid', result.kind === 'invalid' ? 'true' : 'false');
       const ready = result.kind === 'priced' || result.kind === 'custom';
       if (downloadBtn) downloadBtn.disabled = !ready;
@@ -578,11 +614,37 @@
       }
       if (live) {
         if (result.kind === 'priced') {
-          live.textContent = (name ? 'Estimate for ' + name + '. ' : 'Program fee. ') + result.bracketLabel + '. ' + formatUSD(result.programCents) + ' per month.' + (extras > 0 ? ' This visit ' + formatUSD(result.programCents + extras) + '.' : '') + (result.hoursStatus === 'placeholder' ? ' Hours are a draft.' : '');
+          live.textContent = (name ? 'Estimate for ' + name + '. ' : 'Monthly total. ') + 'Your package, ' + result.bracketLabel + '. ' + formatUSD(result.programCents) + ' per month. ' + formatUSD(result.rateCentsPerFoot) + ' per foot.' + (extras > 0 ? ' This visit ' + formatUSD(result.programCents + extras) + '.' : '') + (result.hoursStatus === 'placeholder' ? ' Hours are a draft.' : '');
         } else live.textContent = result.message || total.textContent;
       }
+      syncInquiry(result);
       syncEstimateChrome();
       syncSlider();
+    }
+
+    function syncInquiry(result) {
+      const form = document.getElementById('estimate-inquiry-form');
+      if (!form) return;
+      const lengthField = form.elements.namedItem('length');
+      const packageField = form.elements.namedItem('package');
+      const totalField = form.elements.namedItem('estimate');
+      const recap = document.getElementById('inquiry-recap');
+      if (lengthField instanceof HTMLInputElement && document.activeElement !== lengthField) lengthField.value = lengthInput.value;
+      if (packageField instanceof HTMLInputElement) {
+        if (result.kind === 'priced') packageField.value = result.bracketLabel + ' · ' + formatUSD(result.rateCentsPerFoot) + ' per ft';
+        else if (result.kind === 'custom') packageField.value = 'Custom quote';
+        else packageField.value = '';
+      }
+      if (totalField instanceof HTMLInputElement) {
+        if (result.kind === 'priced') totalField.value = formatUSD(result.programCents) + ' per month';
+        else if (result.kind === 'custom') totalField.value = 'Custom quote';
+        else totalField.value = '';
+      }
+      if (recap) {
+        if (result.kind === 'priced') recap.textContent = 'Your package · ' + result.bracketLabel + ' · ' + formatUSD(result.rateCentsPerFoot) + ' per ft · ' + formatUSD(result.programCents) + ' per month';
+        else if (result.kind === 'custom') recap.textContent = 'Custom quote. Lengths under 20 ft or over 80 ft are quoted individually.';
+        else recap.textContent = 'Add a length and the package appears here.';
+      }
     }
 
     const slider = document.getElementById('vessel-length-slider');
@@ -730,6 +792,13 @@
 
     nameInput.addEventListener('input', render);
     lengthInput.addEventListener('input', render);
+    const inquiryLength = document.querySelector('#estimate-inquiry-form [name="length"]');
+    if (inquiryLength) {
+      inquiryLength.addEventListener('input', () => {
+        lengthInput.value = inquiryLength.value;
+        render();
+      });
+    }
     app.querySelectorAll('[data-try]').forEach(button => {
       button.addEventListener('click', () => {
         lengthInput.value = button.getAttribute('data-try') || '';

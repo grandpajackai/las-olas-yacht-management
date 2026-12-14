@@ -220,3 +220,59 @@ html:has(body.page-estimate){scroll-padding-top:var(--site-header-clearance,132p
 @media(prefers-reduced-motion:reduce){
   .page-walkthrough .button:hover{transform:none}
 }
+
+/* Packages, owners, the owner app, and the estimate inquiry. */
+.package-kicker{font:500 10px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#77613e}
+.package-includes{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.bracket-card .package-includes{margin-top:auto}
+.package-includes li{position:relative;padding-left:16px;font-size:14px;line-height:1.45}
+.package-includes li:before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.package-includes a{text-decoration:underline;text-underline-offset:3px}
+.package-range{font:italic clamp(26px,3vw,36px)/1.15 var(--serif);margin-top:4px}
+.your-package{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.your-package .chip-state{display:block;margin:0 0 6px;color:#77613e}
+.your-package[hidden]{display:none !important}
+.estimate-period{margin-top:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.budgetary{margin-top:18px;padding:16px 18px;border:1px solid #9a7d45;background:#f4ead4;color:var(--ink);font-size:16px;line-height:1.45}
+.estimate-inquiry{margin-top:8px;padding-top:28px;border-top:1px solid var(--line);scroll-margin-top:var(--site-header-clearance,132px)}
+.estimate-inquiry h2{font-size:clamp(42px,4.6vw,68px);max-width:12ch}
+.estimate-inquiry .section-lead{max-width:68ch;margin-top:16px}
+.estimate-inquiry .inquiry-form{margin-top:28px}
+.inquiry-recap{margin-top:16px;font:italic clamp(22px,2.4vw,32px)/1.25 var(--serif)}
+.interest-field{border:0;margin:0;padding:0;min-width:0}
+.interest-field legend{padding:0;font-size:10px;letter-spacing:.025em}
+.interest-options{display:flex;flex-wrap:wrap;gap:8px}
+.interest-option{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:#fffcf7;font-size:13px;line-height:1.3;cursor:pointer}
+.interest-option:has(input:checked){border-color:var(--ink);background:#e7e5dc}
+.interest-field .interest-option input{width:18px;height:18px;min-height:18px;margin:0;padding:0;border:0;flex:none;accent-color:#062f35}
+.field-hint{margin-top:8px;font-size:12px;color:var(--muted)}
+.inquiry-form input[readonly]{background:#f3f1ea;color:var(--ink)}
+.app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 22px;margin-top:36px}
+.app-card{min-width:0;padding-top:16px;border-top:1px solid var(--line)}
+.app-card h3{margin-bottom:8px;font-size:clamp(26px,2vw,32px)}
+.app-card p{font-size:14px;line-height:1.5;color:var(--muted)}
+.preview-note{max-width:68ch;margin-top:22px;font-size:14px;color:var(--muted)}
+.owner-bio{margin-top:12px;font-size:15px;line-height:1.55}
+.owner-credentials{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.owner-credentials li{font-size:14px;line-height:1.45}
+.owner-card img{aspect-ratio:4/5;object-fit:cover;object-position:center 18%;height:auto}
+.owners-band .owner-name{color:var(--paper)}
+.page-estimate .estimate-inquiry,
+.page-estimate .estimate-inquiry input,
+.page-estimate .estimate-inquiry textarea,
+.page-estimate .estimate-inquiry button,
+.page-estimate .estimate-inquiry .interest-option{scroll-margin-top:var(--site-header-clearance,132px);scroll-margin-bottom:calc(var(--estimate-dock-space,140px) + 24px)}
+@media(min-width:901px){
+  .estimate-stage{display:flex;flex-direction:column;gap:36px}
+  .estimate-stage>.estimate-shell{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:5%;align-items:start}
+  .estimate-stage .estimate-result{grid-row:1}
+  .estimate-stage>.estimate-inquiry,.estimate-stage>.addon-board{margin-top:0}
+}
+@media(max-width:900px){
+  .app-grid{grid-template-columns:1fr 1fr}
+  .estimate-inquiry h2{font-size:clamp(40px,10vw,56px)}
+}
+@media(max-width:520px){
+  .app-grid{grid-template-columns:1fr}
+  .package-includes li,.owner-bio,.owner-credentials li,.budgetary,.app-card p{font-size:15px}
+}
