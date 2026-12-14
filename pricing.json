@@ -6,7 +6,7 @@
     "id": "basic-management",
     "name": "Basic management",
     "tagline": "One program. The whole routine. Hands-free.",
-    "summary": "A single management program, priced by the foot, for owners who want the yacht handled without a ladder of packages."
+    "summary": "Basic management is one program in three packages, priced by the foot."
   },
   "priceBasis": {
     "unit": "per_linear_foot_per_month",
@@ -64,7 +64,7 @@
     {"id": "assessment", "name": "Onboard assessment and inspection"},
     {"id": "app", "name": "Access to the client app"},
     {"id": "checks", "name": "Biweekly system checks"},
-    {"id": "washes", "name": "Three exterior washes"},
+    {"id": "washes", "name": "Two washdowns a month"},
     {"id": "interior", "name": "Two interior cleanings"},
     {"id": "bottom", "name": "Monthly bottom cleaning"},
     {"id": "projects", "name": "Project management"},
@@ -90,7 +90,7 @@
       "name": "Extra exterior wash down",
       "rateCentsPerFoot": 800,
       "status": "placeholder",
-      "blurb": "A wash beyond the three included in basic management."
+      "blurb": "A wash beyond the two washdowns a month included in basic management."
     },
     {
       "id": "extra-bottom",

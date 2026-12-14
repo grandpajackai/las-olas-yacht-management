@@ -36,9 +36,20 @@ test('the walkthrough is unlisted, self-contained, and keeps notes locally', asy
     expect(response.status(), href).toBeLessThan(400);
   }
   await expect(page.locator('a.walk-open[href*="las-olas-client-portal"]')).toHaveCount(1);
+  await expect(page.locator('#step-pricing')).toContainText('three packages');
+  await expect(page.locator('#step-pricing')).not.toContainText(/menu of packages/i);
   await expect(page.locator('#step-estimate')).toContainText('52 ft');
+  await expect(page.locator('#step-estimate')).toContainText('budgetary');
+  await expect(page.locator('#step-owners')).toContainText('Jake Marcusky');
+  await expect(page.locator('#step-owners')).toContainText('Nelson Pastor');
+  await expect(page.locator('#step-owners')).toContainText('Multi-Marine Specialist');
+  await expect(page.locator('#step-owners')).toContainText('Send files to Brandon');
+  await expect(page.locator('#step-owners')).not.toContainText(/still to come/i);
   await expect(page.locator('#step-app')).toContainText('Yacht owner');
+  await expect(page.locator('#step-app')).toContainText('service history');
   await expect(page.locator('#step-next')).not.toContainText(/\$|contract/i);
+  await expect(page.locator('#step-next')).not.toContainText(/names and photographs/i);
+  await expect(page.locator('.walk-lead')).toContainText('Send files to Brandon');
 
   const images = page.locator('.walk-shot img');
   await expect(images).toHaveCount(8);
