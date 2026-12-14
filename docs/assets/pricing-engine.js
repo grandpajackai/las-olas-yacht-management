@@ -143,7 +143,7 @@
       const span = coverageLabel(pricing);
       base.kind = 'custom';
       base.bracketLabel = 'Outside published brackets';
-      base.message = 'Custom quote. Published brackets cover ' + span + '. Lengths outside that span are quoted individually.';
+      base.message = 'Custom quote. Our packages cover ' + span + '. Lengths outside that span are quoted individually.';
       return base;
     }
 

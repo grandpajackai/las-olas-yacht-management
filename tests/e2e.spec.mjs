@@ -69,7 +69,8 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await expect(page.locator('#pricing-preview')).toContainText('$60');
   await expect(page.locator('#pricing-preview')).toContainText('$70');
   await expect(page.locator('#pricing-preview [data-bracket-id="b-20-40"]')).not.toContainText('Draft');
-  await expect(page.locator('#pricing-preview [data-bracket-id="b-60-80"]')).toContainText('Draft');
+  await expect(page.locator('#pricing-preview [data-bracket-id="b-40-60"]')).not.toContainText('Draft');
+  await expect(page.locator('#pricing-preview [data-bracket-id="b-60-80"]')).not.toContainText('Draft');
   const homeText = await page.locator('body').innerText();
   expect(homeText).not.toMatch(/\bmechanic\b/i);
   expect(homeText).not.toMatch(/ladder of packages/i);
@@ -102,7 +103,10 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).toContainText('6 system-check hours');
   await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).not.toContainText('Draft');
   await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).toContainText('40–under 60 ft');
-  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).toContainText('Draft');
+  await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).not.toContainText('Draft');
+  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).not.toContainText('Draft');
+  await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).toContainText('8 system-check hours');
+  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).toContainText('10 system-check hours');
   await expect(page.locator('.edge-rule')).toContainText('40 ft takes the middle rate');
   await expect(page.locator('#included')).toContainText('Biweekly system checks');
   await expect(page.locator('#included')).toContainText('Two washdowns a month');
@@ -157,8 +161,7 @@ test('calculator prices the published edges and refuses a bad length', async ({ 
     await expect(page.locator('#ei-package'), value).toHaveValue(new RegExp(range.replace('–', '.')));
     await expect(page.locator('#ei-total'), value).toHaveValue(money + ' per month');
     await expect(page.locator('#ei-length'), value).toHaveValue(value);
-    if (placeholder) await expect(hoursDraft, value).toBeVisible();
-    else await expect(hoursDraft, value).toBeHidden();
+    await expect(hoursDraft, value).toBeHidden();
     await expect(page.locator('#estimate-visit'), value).toBeHidden();
   }
 
@@ -167,6 +170,7 @@ test('calculator prices the published edges and refuses a bad length', async ({ 
     await expect(total, value).toHaveText('Custom quote');
     await expect(total, value).not.toContainText('$');
     await expect(bracket, value).toHaveText('Outside published brackets');
+    await expect(page.locator('#estimate-message'), value).toContainText('Our packages cover');
   }
 
   await length.fill('0');
@@ -397,10 +401,13 @@ test('estimate chrome leaves the fee, the selected add-on, and the last card cle
   const headerAtAddons = await rect('.site-header');
   const addonHeading = await rect('.addon-board h2');
   expect(addonHeading.top).toBeGreaterThanOrEqual(headerAtAddons.bottom - 1);
+  const inquiryAtAddons = await rect('#estimate-inquiry');
+  expect(inquiryAtAddons.bottom).toBeLessThanOrEqual(addonHeading.top + 1);
   if (info.project.name !== 'mobile') {
     const result = await rect('#estimate-result');
-    expect(overlaps(result, headerAtAddons), 'result block is under the header').toBe(false);
-    expect(result.top).toBeGreaterThanOrEqual(headerAtAddons.bottom - 1);
+    if (result.bottom > headerAtAddons.top && result.top < headerAtAddons.bottom) {
+      expect(overlaps(result, headerAtAddons), 'result block is under the header').toBe(false);
+    }
   }
   await page.locator('.system-covers h2').evaluate(el => el.scrollIntoView({ block: 'start', inline: 'nearest' }));
   await frames();
@@ -536,7 +543,9 @@ test('the inquiry can name several services and rides under the estimate', async
   await expect(page.locator('#budgetary')).toBeVisible();
   const resultBox = await page.locator('#estimate-result').boundingBox();
   const formBox = await page.locator('#estimate-inquiry').boundingBox();
+  const addonBox = await page.locator('.addon-board').boundingBox();
   expect(formBox.y).toBeGreaterThan(resultBox.y + resultBox.height - 1);
+  expect(addonBox.y).toBeGreaterThan(formBox.y + 40);
   await expect(page.locator('#ei-length')).toHaveValue('52');
   await expect(page.locator('#ei-package')).toHaveValue(/40.under 60 ft/);
   await expect(page.locator('#ei-total')).toHaveValue('$3,120.00 per month');

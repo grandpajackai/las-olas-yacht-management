@@ -571,7 +571,7 @@
         else hours.textContent = '';
       }
       const hoursDraft = document.getElementById('estimate-hours-draft');
-      if (hoursDraft) hoursDraft.hidden = !(result.kind === 'priced' && result.hoursStatus === 'placeholder');
+      if (hoursDraft) hoursDraft.hidden = true;
       const addonLine = document.getElementById('estimate-addons');
       const visitLabel = document.getElementById('estimate-visit-label');
       const visit = document.getElementById('estimate-visit');

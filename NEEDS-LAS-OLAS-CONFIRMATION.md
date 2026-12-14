@@ -25,7 +25,7 @@ An earlier note described different cuts: **20–40 / 40–70 / 70–98**, with 
 - Are the three exterior washes and two interior cleanings each month? Only bottom cleaning was described as monthly.
 - What should extra washes, bottom cleanings, interior cleanings, and wax actually cost? The picker uses draft per-foot, per-visit prices: $8, $12, $7, and $18. A flat fee may be preferred. The estimate shows those extras apart from the monthly program fee, then a separate “this visit” total.
 - Is access to the client app included while that app is still a preview?
-- Names and photographs for the captain and the Multi-Marine Specialist. The site uses the titles only, with the caption “Name and photograph to come.”
+- Jake Marcusky and Nelson Pastor are named on the site and shown with AI headshots. Las Olas still needs to approve the headshots and the bios.
 - Do parts, crew wages, and yard bills sit inside the per-foot fee? Crew support was described as referrals, with 24 hours’ notice.
 
 ## Idea, not on the site
@@ -48,7 +48,7 @@ The public pages now follow the partners’ walkthrough. Customer copy does not 
 What the site now shows, from the decisions for that walkthrough:
 
 - The three per-foot rates are packages under the umbrella name Basic management. Each card lists system-check hours, two washdowns a month, a visit report after each visit in the app, and “Questions? Reach out,” which opens the inquiry form. There is still no phone number or email on the site.
-- Shared `pricing.json` inclusion “Three exterior washes” is now “Two washdowns a month.” The $50 package is 6 system-check hours. The $60 package uses 8 hours and the $70 package uses 10 hours. 8 and 10, and “a month” for the washdowns, are working figures. Only the 10-hour figure keeps the Draft mark, because that hours status was already a placeholder.
+- Shared `pricing.json` inclusion “Three exterior washes” is now “Two washdowns a month.” The $50 package is 6 system-check hours. The $60 package uses 8 hours and the $70 package uses 10 hours. 8 and 10, and “a month” for the washdowns, are working figures. Neither hour count is marked Draft on the package cards. `pricing.json` is unchanged on that point: 10 is still a placeholder in the file, and the question lives in these notes.
 - The estimate selects the package from the length, shows it as “Your package,” leads with the monthly total, keeps the per-foot price small, and does not show the length × rate line, the edge-rule sentence, or the other packages. A budgetary line says it is not a final quote, and that Las Olas will call, send a proposal, and ask for a signature when the owner is ready.
 - The inquiry form sits under the estimate, with the length, package, and monthly total filled in. “I’m interested in” is a set of checkboxes on that form and on the contact form. The brief is still prepared in the browser. This preview doesn’t send yet. No form service was added.
 - Jake Marcusky is shown as Partner and Captain. Nelson Pastor is shown as Partner and Multi-Marine Specialist. The portraits are the approved AI headshots, cropped to the 4:5 frames. The real uniform photos are not used. Nelson’s introduction is Las Olas’s wording, lightly edited, without the comparison to other firms. Jake’s introduction is the draft from his résumé, with no past yacht or employer names and no private details.

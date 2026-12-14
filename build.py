@@ -94,7 +94,7 @@ NOTES = [
     'Is the per-foot rate billed monthly, or on another period?',
     'Are the working packages 20–under 40 ft, 40–under 60 ft, and 60–80 ft, or 20–40, 40–70, and 70–98?',
     'Does a length on the line step up, and is 80 ft included?',
-    'Are 8 system-check hours right for 40–under 60 ft, and 10 for 60–80 ft? Both are working figures. The 10-hour figure is marked Draft.',
+    'Are 8 system-check hours right for 40–under 60 ft, and 10 for 60–80 ft? Both are working figures. Neither hour count is marked on the package cards.',
     'Are two washdowns a month right for every package? The $50 package note said 2 washdowns. The monthly period is a working figure.',
     'Does a visit report after each visit, in the app, match what should be sent to the owner?',
     'Which phone or email should Questions? Reach out use? The line opens the inquiry form until Las Olas provides one.',
@@ -110,9 +110,10 @@ def draft_ribbon(href):
 
 def package_includes(bracket):
     hours = int(bracket['systemCheckHoursPerMonth'])
-    mark = DRAFT if bracket['hoursStatus'] == 'placeholder' else ''
+    # 8 and 10 hours are both working figures. The cards do not mark one of
+    # them and not the other. pricing.json is unchanged; the notes carry it.
     return f'''<ul class="package-includes">
-          <li>{hours} system-check hours a month{mark}</li>
+          <li>{hours} system-check hours a month</li>
           <li>Two washdowns a month</li>
           <li>A visit report sent to the owner after each visit, in the app</li>
           <li><a href="/contact/">Questions? Reach out</a></li>
@@ -347,12 +348,12 @@ estimate_body += '<p class="estimate-visit-label" id="estimate-visit-label" hidd
 estimate_body += '<p class="estimate-visit" id="estimate-visit" data-estimate-visit hidden></p>'
 estimate_body += f'<div class="estimate-actions"><button type="button" class="button" id="download-estimate" disabled>Download estimate{DOWNLOAD_ICON}</button><button type="button" class="button outline" id="copy-estimate" disabled>Copy estimate{COPY_ICON}</button></div>'
 estimate_body += '<p id="estimate-copy-status" role="status"></p><textarea id="estimate-summary" hidden readonly></textarea></div></div>'
+estimate_body += f'<section class="estimate-inquiry" id="estimate-inquiry"><span class="eyebrow">Open a conversation</span><h2>Let’s make more<br>of your <em>time aboard.</em></h2><p class="section-lead">The total above is filled in here, with the package for that length. Leave your name and how to reach you.</p><p class="budgetary">{E(BUDGETARY)}</p><p class="inquiry-recap" id="inquiry-recap">Add a length and the package appears here.</p>{inquiry_form("estimate-inquiry-form", "ei-", True)}</section>'
 estimate_body += '<div class="addon-board"><div><h2 style="font-size:clamp(36px,4vw,56px)">Add an extra.</h2><p class="section-lead">Tap a card, use plus and minus, or drag the grip into the estimate. Extras are priced per visit, apart from the monthly fee.</p>'
 estimate_body += f'<div id="estimate-available">{addon_cards()}</div></div>'
 estimate_body += '<div id="estimate-drop" class="estimate-drop" aria-label="Add-ons on this estimate"><p class="drop-hint" id="drop-hint">Tap a service, or drag its grip here.</p><div id="estimate-selected"></div></div></div></div>'
 estimate_body += '<p id="estimate-live" class="sr-only" aria-live="polite"></p>'
-estimate_body += f'<section class="estimate-inquiry" id="estimate-inquiry"><span class="eyebrow">Open a conversation</span><h2>Let’s make more<br>of your <em>time aboard.</em></h2><p class="section-lead">The total above is filled in below, with the package for that length. Leave your name and how to reach you.</p><p class="budgetary">{E(BUDGETARY)}</p><p class="inquiry-recap" id="inquiry-recap">Add a length and the package appears here.</p>{inquiry_form("estimate-inquiry-form", "ei-", True)}</section>'
-estimate_body += '<div class="estimate-dock" inert aria-hidden="true"><span><span class="dock-kicker">Monthly total</span><span class="dock-name" data-dock-name>Per month</span></span><span class="dock-figures"><strong data-dock-total class="is-words">Add a length</strong><span data-dock-visit hidden></span></span></div>'
+estimate_body += '<div class="estimate-dock" inert aria-hidden="true"><span class="dock-name" data-dock-name>Monthly total</span><span class="dock-figures"><strong data-dock-total class="is-words">Add a length</strong><span data-dock-visit hidden></span></span></div>'
 estimate_body += link('Notes for this conversation', '/pricing/#notes')
 estimate_body += '</div></section>'
 page('/estimate/','Vessel Estimate | Las Olas Yacht Management','Enter a vessel length. The matching package and the monthly total appear here, as a budgetary estimate, with an inquiry form underneath. Nothing is sent.',estimate_body+cta(),extra_head='<script src="/assets/pricing-engine.js" defer></script>',body_class='page-estimate')
