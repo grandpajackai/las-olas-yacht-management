@@ -236,7 +236,7 @@ def service_cards(feature=False, heading=3):
         'Hatches, drains, and metal cleaning, under and above the rub rail, with cleaning and drying.',
         'System checks, a basic diagnosis, and a report.',
         'Clear coordination for yard periods, repairs, and your next upgrade.',
-        'Captain and crew pricing with our hand-selected crew.',
+        'Fair, upfront pricing for captain and crew we hand-select ourselves.',
         'Trip planning, refueling, scheduling, and special events.',
         'A basic hurricane plan based on your insurance contract’s needs.',
     ]

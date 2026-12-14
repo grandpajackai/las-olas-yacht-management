@@ -63,7 +63,7 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await expect(page.locator('#pricing-preview')).toContainText('Two washdowns a month');
   await expect(page.locator('#pricing-preview')).toContainText('Questions? Reach out');
   await expect(page.getByText('Clean the interior, make the beds')).toBeVisible();
-  await expect(page.getByText('Captain and crew pricing with our hand-selected crew.')).toBeVisible();
+  await expect(page.getByText('Fair, upfront pricing for captain and crew we hand-select ourselves.')).toBeVisible();
   await expect(page.locator('#pricing-preview')).toContainText('20–under 40 ft');
   await expect(page.locator('#pricing-preview')).toContainText('$50');
   await expect(page.locator('#pricing-preview')).toContainText('$60');
