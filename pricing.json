@@ -6,7 +6,7 @@
     "id": "basic-management",
     "name": "Basic management",
     "tagline": "One program. The whole routine. Hands-free.",
-    "summary": "Basic management is one program in three packages, priced by the foot."
+    "summary": "Basic management is priced by the foot."
   },
   "priceBasis": {
     "unit": "per_linear_foot_per_month",

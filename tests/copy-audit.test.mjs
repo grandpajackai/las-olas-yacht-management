@@ -79,7 +79,8 @@ test('the public pricing file matches the source file', () => {
   assert.equal(data.priceBasis.status, 'assumption');
   assert.equal(data.included.find(item => item.id === 'washes').name, 'Two washdowns a month');
   assert.equal(data.program.name, 'Basic management');
-  assert.match(data.program.summary, /three packages/i);
+  assert.match(data.program.summary, /priced by the foot/i);
+  assert.doesNotMatch(data.program.summary, /three packages/i);
   assert.doesNotMatch(source, /Three exterior washes|ladder of packages/);
   assert.doesNotMatch(source, /\bmechanic\b/i);
 });

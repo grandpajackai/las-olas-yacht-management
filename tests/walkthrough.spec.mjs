@@ -38,8 +38,8 @@ test('the walkthrough is unlisted, self-contained, and keeps notes locally', asy
     expect(response.status(), href).toBeLessThan(400);
   }
   await expect(page.locator('a.walk-open[href="https://app.lasolasym.com/"]')).toHaveCount(1);
-  await expect(page.locator('#step-pricing')).toContainText('three packages');
-  await expect(page.locator('#step-pricing')).not.toContainText(/menu of packages/i);
+  await expect(page.locator('#step-pricing')).toContainText('budgetary estimate');
+  await expect(page.locator('#step-pricing')).not.toContainText(/\$50/);
   await expect(page.locator('#step-estimate')).toContainText('52 ft');
   await expect(page.locator('#step-estimate')).toContainText('budgetary');
   await expect(page.locator('#step-owners')).toContainText('Jake Marcusky');
