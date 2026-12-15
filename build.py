@@ -105,8 +105,9 @@ NOTES = [
     'Do Jake and Nelson approve the introductions and the portraits before the site is public?',
 ]
 
-def draft_ribbon(href):
-    return f'<p class="draft-ribbon"><span>Working figures for this conversation. Open items are marked.</span><a href="{href}">Notes for this conversation</a></p>'
+def draft_ribbon(href=None):
+    more = f'<a href="{href}">Notes for this conversation</a>' if href else ''
+    return f'<p class="draft-ribbon"><span>Working figures for this conversation. Open items are marked.</span>{more}</p>'
 
 def package_includes(bracket):
     hours = int(bracket['systemCheckHoursPerMonth'])
@@ -180,14 +181,14 @@ def addon_cards():
     return ''.join(cards)
 
 def nav(current):
-    items = [('Services','/services/'),('Pricing','/pricing/'),('Estimate','/estimate/'),('Approach','/about/'),('Journal','/journal/')]
+    items = [('Services','/services/'),('Pricing','/estimate/'),('Approach','/about/'),('Journal','/journal/')]
     def links(mobile=False):
         return ''.join(f'<a href="{url}"'+(' aria-current="page"' if current.startswith(url) else '')+f'>{name}</a>' for name,url in items)
     return f'''<a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap"><a class="brand" href="/" aria-label="Las Olas Yacht Management home">{brand()}</a><nav class="desktop-nav" aria-label="Main navigation">{links()}{button('Discuss your yacht','/contact/','outline header-cta')}</nav><button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation"><span></span><span></span></button></div><nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" inert><span class="eyebrow">Your next chapter on the water</span>{links(True)}{button('Discuss your yacht','/contact/','light')}</nav></header><noscript><style>.menu-toggle,.journey-navigation{{display:none!important}}</style><nav class="noscript-nav" aria-label="Navigation without JavaScript">{links()}{button("Discuss your yacht","/contact/")}</nav></noscript>'''
 
 def footer():
     services = ''.join(f'<a href="/services/{s["slug"]}/">{E(s["short"])}</a>' for s in SERVICES)
-    program = '<a href="/pricing/">Basic management</a><a href="/pricing/#brackets">Three packages</a><a href="/pricing/#included">What is included</a><a href="/pricing/#system-checks">System checks</a><a href="/estimate/">Vessel estimate</a><a href="/pricing/#notes">Notes for this conversation</a>'
+    program = '<a href="/estimate/">See pricing</a><a href="/estimate/">Estimate your yacht</a>'
     return f'''<footer class="footer"><div class="wrap"><div class="footer-top"><div class="footer-brand-col"><a class="brand footer-brand" href="/" aria-label="Las Olas Yacht Management home">{brand()}</a><p class="footer-intro">Considered care. Clear communication.<br>More time for the water.</p></div><div class="footer-col"><span class="eyebrow">Yacht services</span>{services}</div><div class="footer-col"><span class="eyebrow">The program</span>{program}</div><div class="footer-col"><span class="eyebrow">Las Olas</span><a href="/about/">Our approach</a><a href="/journal/">The journal</a><a href="/contact/">Discuss your yacht</a><p style="margin-top:25px">Fort Lauderdale, Florida<br>South Florida yacht care</p></div></div><div class="footer-bottom"><span>© 2026 Las Olas Yacht Management. All rights reserved.</span><div class="footer-legal"><a href="/privacy/">Privacy</a><a href="/accessibility/">Accessibility</a><a href="/sitemap/">Sitemap</a></div><span>MADE FOR LIFE ON THE WATER</span></div></div></footer>'''
 
 def cta():
@@ -243,7 +244,7 @@ def service_cards(feature=False, heading=3):
     for i,s in enumerate(SERVICES):
         cards+=f'<a class="service-card" href="/services/{s["slug"]}/"><span class="service-number">0{i+1}</span>{ARROW}<h3>{E(s["short"])}</h3><p>{descriptions[i]}</p></a>'
     if feature:
-        cards+=f'''<div class="service-card feature"><img class="feature-image" src="/assets/yacht-detail.webp" alt="Illustrative photograph of a teak deck and seating on a yacht. Not a client vessel." loading="lazy" width="1672" height="941"><div><span class="eyebrow gold">One program</span><h3>Three packages.<br>Every detail considered.</h3><p>Basic management is three packages, priced by the foot. Services outside a package are quoted separately.</p>{link('See the packages','/pricing/#brackets')}</div></div>'''
+        cards+=f'''<div class="service-card feature"><img class="feature-image" src="/assets/yacht-detail.webp" alt="Illustrative photograph of a teak deck and seating on a yacht. Not a client vessel." loading="lazy" width="1672" height="941"><div><span class="eyebrow gold">One program</span><h3>Three packages.<br>Every detail considered.</h3><p>Basic management is three packages, priced by the foot. Services outside a package are quoted separately.</p>{link('See pricing','/estimate/')}</div></div>'''
     return '<div class="service-grid">'+cards.replace('<h3>',f'<h{heading}>').replace('</h3>',f'</h{heading}>')+'</div>'
 
 def articles_grid(heading=3):
@@ -252,13 +253,13 @@ def articles_grid(heading=3):
 def process():
     return '''<section class="content-section subtle"><div class="wrap"><span class="eyebrow">Simple, from the start</span><h2 style="margin-top:20px">A clear course <em>forward.</em></h2><div class="process-grid"><div class="process-item"><span class="eyebrow gold">01 / Understand</span><h3>Begin with your yacht.</h3><p>Share the vessel, its home berth, your plans, and the support you value most.</p></div><div class="process-item"><span class="eyebrow gold">02 / Define</span><h3>Make the details clear.</h3><p>Agree on the services, schedule, responsibilities, and communication that fit your ownership.</p></div><div class="process-item"><span class="eyebrow gold">03 / Coordinate</span><h3>Bring the plan to life.</h3><p>Connect the work and the people, with useful updates and decisions brought into focus.</p></div></div></div></section>'''
 
-hero='''<section class="hero"><img class="hero-image" src="/assets/ocean-hero.webp" alt="Illustrative photograph of a white motor yacht on the ocean, created for this design. Not a client vessel." width="1672" height="941" fetchpriority="high"><div class="hero-shade"></div><div class="wrap"><span class="eyebrow gold">Fort Lauderdale &nbsp; · &nbsp; South Florida</span><h1>The art of<br><em>effortless</em><br>ownership.</h1><p class="hero-description">Owned by a captain and a Multi-Marine Specialist.<br>Three packages, priced to the yacht in front of you.</p><div class="hero-actions">'''+button('Estimate your yacht','/estimate/','light')+link('See pricing','/pricing/')+'''</div></div><div class="hero-bottom"><a href="#owners" class="scroll-cue">SCROLL TO THE OWNERS</a><span class="hero-aside"><span class="hero-note">Jake Marcusky and Nelson Pastor.</span><span class="hero-caption">Illustrative imagery</span></span></div></section>'''
+hero='''<section class="hero"><img class="hero-image" src="/assets/ocean-hero.webp" alt="Illustrative photograph of a white motor yacht on the ocean, created for this design. Not a client vessel." width="1672" height="941" fetchpriority="high"><div class="hero-shade"></div><div class="wrap"><span class="eyebrow gold">Fort Lauderdale &nbsp; · &nbsp; South Florida</span><h1>The art of<br><em>effortless</em><br>ownership.</h1><p class="hero-description">Owned by a captain and a Multi-System Marine Specialist.<br>Three packages, priced to the yacht in front of you.</p><div class="hero-actions">'''+button('Estimate your yacht','/estimate/','light')+link('See pricing','/estimate/')+'''</div></div><div class="hero-bottom"><a href="#owners" class="scroll-cue">SCROLL TO THE OWNERS</a><span class="hero-aside"><span class="hero-note">Jake Marcusky and Nelson Pastor.</span><span class="hero-caption">Illustrative imagery</span></span></div></section>'''
 ribbon='<div class="service-ribbon"><div class="wrap">'+''.join('<span>'+E(label)+'</span>'+('<b aria-hidden="true">·</b>' if i<4 else '') for i,label in enumerate(['CAPTAIN & SPECIALIST','BASIC MANAGEMENT','THREE PACKAGES','FORT LAUDERDALE','SOUTH FLORIDA']))+'</div></div>'
-intro='''<section class="wrap intro"><div class="reveal"><span class="eyebrow">01 / A more considered approach</span><h2>Your time belongs<br>on the <em>water.</em></h2></div><div class="intro-copy reveal"><p>A yacht should open up your world. The maintenance, planning, and countless details behind it deserve a clear, considered approach.</p><p>Las Olas is owned by a captain and a Multi-Marine Specialist. Basic management is one program in three packages, priced to the yacht.</p>'''+link('Discover our approach','/about/')+'''</div></section>'''
+intro='''<section class="wrap intro"><div class="reveal"><span class="eyebrow">01 / A more considered approach</span><h2>Your time belongs<br>on the <em>water.</em></h2></div><div class="intro-copy reveal"><p>A yacht should open up your world. The maintenance, planning, and countless details behind it deserve a clear, considered approach.</p><p>Las Olas is owned by a captain and a Multi-System Marine Specialist. Basic management is one program in three packages, priced to the yacht.</p>'''+link('Discover our approach','/about/')+'''</div></section>'''
 services_home='''<section class="services-section"><div class="wrap"><div class="section-head reveal"><div><span class="eyebrow">03 / The details, taken care of</span><h2>One yacht.<br><em>Every consideration.</em></h2></div>'''+link('All yacht services','/services/')+'''</div>'''+service_cards(True)+'''</div></section>'''
 journey='''<section class="journey" id="journey" aria-label="An interactive journey from dockside to departure"><div class="journey-stage"><svg width="0" height="0" aria-hidden="true"><filter id="water-noise"><feTurbulence type="fractalNoise" baseFrequency=".028 .12" numOctaves="3" seed="4"/><feColorMatrix type="saturate" values="0"/></filter></svg><div class="ocean-grain"></div><div class="compass" aria-hidden="true"><span>N</span></div><div class="boat-scene" aria-hidden="true"><div class="boat-wake"></div><img class="journey-boat" src="/assets/yacht-top.webp" alt="" width="1024" height="1536" loading="lazy"></div><div class="wrap"><span class="eyebrow gold">04 / Follow the journey</span><h2>From dockside<br>to <em>departure.</em></h2><p class="journey-summary">Scroll to set sail. Behind every effortless day on the water is a thoughtful course of care.</p><div class="journey-navigation" aria-label="Stages of yacht care"><button class="journey-step active" data-step="0" aria-pressed="true"><span>01</span>Considered care</button><button class="journey-step" data-step="1" aria-pressed="false"><span>02</span>Clear coordination</button><button class="journey-step" data-step="2" aria-pressed="false"><span>03</span>Time to enjoy</button></div><p id="journey-description" class="journey-description">Routine checks, thoughtful upkeep, and a clear picture of your vessel’s condition.</p></div><span class="journey-coordinates">YOUR YACHT. YOUR HORIZON.</span><div class="journey-progress" aria-hidden="true"><span></span></div></div></section>'''
-owners_home=f'''<section class="approach-block owners-band" id="owners"><div class="owner-portraits">{owner_cards()}</div><div class="approach-text"><span class="eyebrow gold">The owners</span><h2>Jake and<br><em>Nelson.</em></h2><p>Jake Marcusky is a Partner and Captain. Nelson Pastor is a Partner and Multi-Marine Specialist. The people who own Las Olas are the people who run the yachts and the people who keep them running.</p><div class="values"><div class="value"><span>01</span><div><h3>Jake Marcusky</h3><p>Captain. Questions about how the yacht is run sit with an owner.</p></div></div><div class="value"><span>02</span><div><h3>Nelson Pastor</h3><p>Multi-Marine Specialist. Questions about how the yacht is kept running sit with an owner.</p></div></div><div class="value"><span>03</span><div><h3>One company.</h3><p>No separate desk between those two kinds of judgment.</p></div></div></div>{link('The full introduction','/about/')}</div></section>'''
-pricing_home=f'''<section class="programs-section" id="pricing-preview"><div class="wrap"><div class="section-head"><div><span class="eyebrow">02 / Basic management</span><h2>One program.<br><em>Three packages.</em></h2></div>{link('Read the program','/pricing/')}</div><p class="section-lead">{E(PRICING['program']['summary'])} The monthly fee follows the length of the yacht.</p>{bracket_cards(False)}<div class="mid-cta">{button('Estimate your yacht','/estimate/')}{link('What is included','/pricing/#included')}</div></div></section>'''
+owners_home=f'''<section class="approach-block owners-band" id="owners"><div class="owner-portraits">{owner_cards()}</div><div class="approach-text"><span class="eyebrow gold">The owners</span><h2>Jake and<br><em>Nelson.</em></h2><p>Jake Marcusky is a Partner and Captain. Nelson Pastor is a Partner and Multi-System Marine Specialist. The people who own Las Olas are the people who run the yachts and the people who keep them running.</p><div class="values"><div class="value"><span>01</span><div><h3>Jake Marcusky</h3><p>Captain. Questions about how the yacht is run sit with an owner.</p></div></div><div class="value"><span>02</span><div><h3>Nelson Pastor</h3><p>Multi-System Marine Specialist. Questions about how the yacht is kept running sit with an owner.</p></div></div><div class="value"><span>03</span><div><h3>One company.</h3><p>No separate desk between those two kinds of judgment.</p></div></div></div>{link('The full introduction','/about/')}</div></section>'''
+pricing_home=f'''<section class="programs-section" id="pricing-preview"><div class="wrap"><div class="section-head"><div><span class="eyebrow">02 / Basic management</span><h2>One program.<br><em>Three packages.</em></h2></div>{link('See pricing','/estimate/')}</div><p class="section-lead">{E(PRICING['program']['summary'])} The monthly fee follows the length of the yacht.</p>{bracket_cards(False)}<div class="mid-cta">{button('Estimate your yacht','/estimate/')}{link('See pricing','/estimate/')}</div></div></section>'''
 journal_home='''<section class="journal-section"><div class="wrap"><div class="section-head reveal"><div><span class="eyebrow">05 / The journal</span><h2>A little perspective.<br><em>A better experience.</em></h2></div>'''+link('Explore the journal','/journal/')+'</div>'+articles_grid()+'</div></section>'
 app_features = [
     ('Your plan', 'The basic management estimate priced by length, what is included, and add-ons.'),
@@ -271,35 +272,21 @@ app_features = [
     ('Vessels', 'Switch between vessels.'),
 ]
 app_cards = ''.join(f'<article class="app-card"><h3>{E(title)}</h3><p>{E(text)}</p></article>' for title, text in app_features)
-app_home = f'''<section class="content-section app-section" id="owner-app"><div class="wrap"><span class="eyebrow">The owner app</span><h2 style="margin-top:18px">Your yacht,<br><em>in your pocket.</em></h2><p class="section-lead">The owner app is a preview with sample records. It shows the plan for your yacht and the work around it. It is not a live account.</p><div class="app-grid">{app_cards}</div><p class="preview-note">Sample vessels and sample records, for this conversation.</p><div class="mid-cta">{button('Open the preview','https://grandpajackai.github.io/las-olas-client-portal/')}{link('See the packages','/pricing/#brackets')}</div></div></section>'''
-page('/','Las Olas Yacht Management | Fort Lauderdale','Yacht management in Fort Lauderdale, owned by a captain and a Multi-Marine Specialist. Three packages, priced per foot, with a vessel estimate.',hero+ribbon+owners_home+intro+pricing_home+app_home+services_home+journey+journal_home+cta())
+app_home = f'''<section class="content-section app-section" id="owner-app"><div class="wrap"><span class="eyebrow">The owner app</span><h2 style="margin-top:18px">Your yacht,<br><em>in your pocket.</em></h2><p class="section-lead">The owner app is a preview with sample records. It shows the plan for your yacht and the work around it. It is not a live account.</p><div class="app-grid">{app_cards}</div><p class="preview-note">Sample vessels and sample records, for this conversation.</p><div class="mid-cta">{button('Open the preview','https://grandpajackai.github.io/las-olas-client-portal/')}{link('See pricing','/estimate/')}</div></div></section>'''
+page('/','Las Olas Yacht Management | Fort Lauderdale','Yacht management in Fort Lauderdale, owned by a captain and a Multi-System Marine Specialist. Three packages, priced per foot, with a vessel estimate.',hero+ribbon+owners_home+intro+pricing_home+app_home+services_home+journey+journal_home+cta())
 
-catalog_note='<p class="catalog-note">Basic management includes a set list of care. The services on this page can be discussed, and they are not automatically inside a package. Services outside the package are quoted separately. '+link('See what is included','/pricing/#included')+' '+link('What the owner app does','/#owner-app')+'</p>'
+catalog_note='<p class="catalog-note">Basic management includes a set list of care. The services on this page can be discussed, and they are not automatically inside a package. Services outside the package are quoted separately. '+link('See pricing','/estimate/')+' '+link('What the owner app does','/#owner-app')+'</p>'
 page('/services/','Yacht Management Services in Fort Lauderdale | Las Olas','Explore yacht maintenance, interior and exterior care, project oversight, captain and crew, concierge and hurricane planning with Las Olas Yacht Management.',inner_hero('The details, connected','One yacht.<br><em>Every consideration.</em>','Seven areas of care. One considered approach to your yacht, your schedule, and your next day on the water.',[('Services',None)])+'<section class="content-section"><div class="wrap">'+catalog_note+service_cards(True,heading=2)+'</div></section>'+process()+cta())
 for s in SERVICES:
     route='/services/'+s['slug']+'/'
     body=inner_hero(s['eyebrow'],E(s['title']),s['intro'],[('Services','/services/'),(s['short'],None)])
-    body+=f'''<section class="content-section"><div class="wrap content-two"><div><span class="eyebrow">A scope shaped around your yacht</span><h2>Thoughtful care.<br><em>Clearly arranged.</em></h2><p>{E(s['body'])}</p><div style="margin-top:30px">{button('Discuss '+s['short'].lower(),'/contact/?interest='+quote(s['short']))}</div></div><div><ul class="scope-list">{''.join('<li>'+E(x)+'</li>' for x in s['items'])}</ul><p class="program-note">This page is care Las Olas can discuss. It is not automatically inside a package. Services outside the package are quoted separately. {link('See what is included','/pricing/#included')}</p></div></div></section>'''
+    body+=f'''<section class="content-section"><div class="wrap content-two"><div><span class="eyebrow">A scope shaped around your yacht</span><h2>Thoughtful care.<br><em>Clearly arranged.</em></h2><p>{E(s['body'])}</p><div style="margin-top:30px">{button('Discuss '+s['short'].lower(),'/contact/?interest='+quote(s['short']))}</div></div><div><ul class="scope-list">{''.join('<li>'+E(x)+'</li>' for x in s['items'])}</ul><p class="program-note">This page is care Las Olas can discuss. It is not automatically inside a package. Services outside the package are quoted separately. {link('See pricing','/estimate/')}</p></div></div></section>'''
     body+=process()+'<section class="content-section"><div class="wrap"><span class="eyebrow center">A little more clarity</span><h2 class="center" style="margin-top:18px">Your questions, <em>considered.</em></h2><div class="faq-list">'+''.join('<details><summary>'+E(f['q'])+'</summary><p>'+E(f['a'])+'</p></details>' for f in s['faq'])+'</div></div></section>'
     others=[a for a in SERVICES if a['slug']!=s['slug']][:3]
     body+='<section class="content-section subtle"><div class="wrap"><span class="eyebrow">A connected approach</span><h2 style="margin-top:20px;font-size:48px">Care beyond <em>the details.</em></h2><div class="related">'+''.join(f'<a href="/services/{a["slug"]}/">{E(a["short"])} ↗</a>' for a in others)+'</div></div></section>'+cta()
     page(route,s['title']+' | Las Olas',SERVICE_META[s['slug']],body,{'@type':'Service','name':s['title'],'serviceType':s['short'],'description':s['intro'],'provider':{'@id':ORIGIN+'/#organization'},'areaServed':{'@type':'City','name':'Fort Lauderdale'},'url':ORIGIN+route})
 
-def included_label(item):
-    name = E(item['name'])
-    if item['id'] == 'app':
-        return f'<a href="/#owner-app">{name}</a>'
-    return name
-included_items=''.join(f'<li>{included_label(item)}</li>' for item in PRICING['included'])
 check_items=''.join(f'<li>{E(item)}</li>' for item in PRICING['systemCheck']['covers'])
-why_items=''.join(f'<div class="process-item"><span class="eyebrow gold">{E(item["label"])}</span><h3>{E(item["storyTitle"])}</h3><p>{E(item["story"])}</p></div>' for item in PRICING['brackets'])
-pricing_body=inner_hero('Basic management','One program.<br><em>Three packages.</em>','Basic management, priced by the foot, in three packages. The monthly fee follows the length of the yacht.',[('Pricing',None)],compact=True)
-pricing_body+=f'''<section class="content-section tight pricing-copy"><div class="wrap">{draft_ribbon('#notes')}{bracket_cards(True)}<p class="edge-rule">{E(EDGE_RULE)}</p></div></section>'''
-pricing_body+=f'''<section class="content-section subtle" id="why-brackets"><div class="wrap"><span class="eyebrow">Why the packages differ</span><h2 style="margin-top:18px">Length is how we count.<br><em>Volume is how we work.</em></h2><p class="why-lead">A longer yacht is not a small boat, stretched. As length grows, the beam widens, decks stack, and the systems multiply. The work follows that volume, and it grows faster than the number on the spec sheet. A flat price per foot would fall behind. The rate steps up so the fee follows the work.</p><div class="process-grid">{why_items}</div></div></section>'''
-pricing_body+=f'''<section class="content-section pricing-copy" id="included"><div class="wrap"><span class="eyebrow">In basic management</span><h2 style="margin-top:18px">What the program<br><em>includes.</em></h2><ul class="check-list" style="margin-top:28px;max-width:820px">{included_items}</ul></div></section>'''
-pricing_body+=f'''<section class="content-section subtle pricing-copy" id="system-checks"><div class="wrap"><span class="eyebrow">Biweekly</span><h2 style="margin-top:18px">What a system check<br><em>covers.</em></h2><ul class="check-list" style="margin-top:28px;max-width:820px">{check_items}</ul><p class="section-lead">Checks are biweekly. The engines and the generator are started once a month.</p><div class="mid-cta">{button('Estimate a yacht','/estimate/')}{link('Discuss the program','/contact/?interest='+quote('Basic management'))}</div></div></section>'''
-pricing_body+=f'''<section class="content-section" id="notes"><div class="wrap"><span class="eyebrow">Notes</span><h2 style="margin-top:18px">Notes for this<br><em>conversation.</em></h2><p class="section-lead">A few questions, asked once.</p>{notes_list()}</div></section>'''
-page('/pricing/','Basic Management Pricing | Las Olas Yacht Management','Basic management in three packages, priced per linear foot. See what each package includes, and the points still open with Las Olas.',pricing_body+cta(),{'@type':'Service','name':'Basic management','serviceType':'Yacht management','description':PRICING['program']['summary'],'provider':{'@id':ORIGIN+'/#organization'},'areaServed':{'@type':'City','name':'Fort Lauderdale'},'url':ORIGIN+'/pricing/'})
 
 INTERESTS = [s['short'] for s in SERVICES] + ['Basic management', 'A vessel estimate', 'A tailored combination', 'I would like guidance']
 
@@ -321,8 +308,8 @@ payload=json.dumps(PRICING,separators=(',',':')).replace('<','\\u003c')
 estimate_body=inner_hero('Vessel estimate','Name the yacht.<br><em>See the month.</em>','Enter a length. The package for that yacht is selected, and the monthly total appears here. Nothing is sent.',[('Estimate',None)],compact=True)
 estimate_body += '<section class="content-section tight"><div class="wrap" id="estimate-app">'
 estimate_body += f'<script type="application/json" id="pricing-data">{payload}</script>'
-estimate_body += '<noscript><p class="catalog-note">The estimate runs in this browser and needs JavaScript. Nothing is sent either way. You can still read the program on the pricing page.</p></noscript>'
-estimate_body += draft_ribbon('/pricing/#notes')
+estimate_body += '<noscript><p class="catalog-note">The estimate runs in this browser and needs JavaScript. Nothing is sent either way.</p></noscript>'
+estimate_body += draft_ribbon()
 estimate_body += '<div class="estimate-stage"><div class="estimate-shell"><div class="estimate-fields">'
 estimate_body += '<div class="field"><label for="vessel-name">Vessel name</label><input id="vessel-name" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="words" placeholder="Your yacht’s name"></div>'
 estimate_body += '<div class="field"><label for="vessel-length">Length in feet</label><input id="vessel-length" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="52" aria-describedby="length-hint estimate-message"><p id="length-hint" class="sr-only">Length in feet, up to two decimal places. You can also drag the slider.</p></div>'
@@ -354,14 +341,13 @@ estimate_body += f'<div id="estimate-available">{addon_cards()}</div></div>'
 estimate_body += '<div id="estimate-drop" class="estimate-drop" aria-label="Add-ons on this estimate"><p class="drop-hint" id="drop-hint">Tap a service, or drag its grip here.</p><div id="estimate-selected"></div></div></div></div>'
 estimate_body += '<p id="estimate-live" class="sr-only" aria-live="polite"></p>'
 estimate_body += '<div class="estimate-dock" inert aria-hidden="true"><span class="dock-name" data-dock-name>Monthly total</span><span class="dock-figures"><strong data-dock-total class="is-words">Add a length</strong><span data-dock-visit hidden></span></span></div>'
-estimate_body += link('Notes for this conversation', '/pricing/#notes')
 estimate_body += '</div></section>'
 page('/estimate/','Vessel Estimate | Las Olas Yacht Management','Enter a vessel length. The matching package and the monthly total appear here, as a budgetary estimate, with an inquiry form underneath. Nothing is sent.',estimate_body+cta(),extra_head='<script src="/assets/pricing-engine.js" defer></script>',body_class='page-estimate')
 
-about_body=inner_hero('The owners','Jake and<br><em>Nelson.</em>','Jake Marcusky is a Partner and Captain. Nelson Pastor is a Partner and Multi-Marine Specialist.',[('Our approach',None)])
+about_body=inner_hero('The owners','Jake and<br><em>Nelson.</em>','Jake Marcusky is a Partner and Captain. Nelson Pastor is a Partner and Multi-System Marine Specialist.',[('Our approach',None)])
 about_body+=f'''<section class="content-section"><div class="wrap"><p class="why-lead">You are not hiring a desk that hires a captain later. Seamanship and mechanical judgment sit in the same company, with the people whose names go on the door.</p><div class="owner-grid" style="margin-top:36px">{owner_cards(True)}</div></div></section>'''
-about_body+='''<section class="content-section subtle"><div class="wrap"><span class="eyebrow">Why it matters</span><h2 style="margin-top:18px">The work, and the<br><em>ownership, match.</em></h2><div class="process-grid"><div class="process-item"><span class="eyebrow gold">01</span><h3>Jake Marcusky</h3><p>Captain. Questions about how the yacht is run sit with an owner.</p></div><div class="process-item"><span class="eyebrow gold">02</span><h3>Nelson Pastor</h3><p>Multi-Marine Specialist. Questions about how the yacht is kept running sit with an owner.</p></div><div class="process-item"><span class="eyebrow gold">03</span><h3>One company.</h3><p>There is no separate desk between those two kinds of judgment.</p></div></div><div class="mid-cta">'''+button('Estimate your yacht','/estimate/')+link('See the packages','/pricing/#brackets')+'''</div></div></section>'''
-page('/about/','Jake Marcusky and Nelson Pastor | Las Olas Yacht Management','Jake Marcusky, Partner and Captain, and Nelson Pastor, Partner and Multi-Marine Specialist, own Las Olas Yacht Management.',about_body+process()+cta())
+about_body+='''<section class="content-section subtle"><div class="wrap"><span class="eyebrow">Why it matters</span><h2 style="margin-top:18px">The work, and the<br><em>ownership, match.</em></h2><div class="process-grid"><div class="process-item"><span class="eyebrow gold">01</span><h3>Jake Marcusky</h3><p>Captain. Questions about how the yacht is run sit with an owner.</p></div><div class="process-item"><span class="eyebrow gold">02</span><h3>Nelson Pastor</h3><p>Multi-System Marine Specialist. Questions about how the yacht is kept running sit with an owner.</p></div><div class="process-item"><span class="eyebrow gold">03</span><h3>One company.</h3><p>There is no separate desk between those two kinds of judgment.</p></div></div><div class="mid-cta">'''+button('Estimate your yacht','/estimate/')+link('See pricing','/estimate/')+'''</div></div></section>'''
+page('/about/','Jake Marcusky and Nelson Pastor | Las Olas Yacht Management','Jake Marcusky, Partner and Captain, and Nelson Pastor, Partner and Multi-System Marine Specialist, own Las Olas Yacht Management.',about_body+process()+cta())
 page('/journal/','The Yacht Ownership Journal | Las Olas','Thoughtful perspectives on yacht ownership, departure preparation and planning a refit. Explore the Las Olas Yacht Management journal.',inner_hero('The journal','A little perspective.<br><em>A better experience.</em>','Practical ideas for a more considered approach to ownership, planning, and time aboard.',[('The journal',None)])+'<section class="journal-section"><div class="wrap">'+articles_grid(heading=2)+'</div></section>'+cta())
 for a in ARTICLES:
     route='/journal/'+a['slug']+'/'
@@ -377,8 +363,8 @@ privacy='''<section class="content-section"><div class="wrap privacy-content"><p
 page('/privacy/','Privacy Information | Las Olas Yacht Management','How the Las Olas review site handles an inquiry, the vessel estimate, hosting, and illustrative imagery.',inner_hero('Clear by design','Privacy <em>information.</em>','How this website preview handles your information.',[('Privacy',None)])+privacy)
 access='''<section class="content-section"><div class="wrap privacy-content"><p>We aim to make the Las Olas website comfortable to use with a keyboard, screen reader, or touch device.</p><h2>Navigation and readability</h2><p>The site includes a skip-to-content link, structured headings, descriptive link labels, visible keyboard focus, text alternatives for meaningful images, and responsive layouts that adjust to smaller screens.</p><h2>Motion preferences</h2><p>The homepage yacht journey responds to scrolling. When your device requests reduced motion, the yacht stays still and the stage controls remain available to explore the content.</p><h2>Interactive elements</h2><p>Frequently asked questions use native expandable controls. The vessel estimate accepts keyboard input: type a length, and use the add and remove buttons for extras. Dragging is optional and is not required. Form fields have visible labels, and required information is identified in text. The meeting walkthrough uses labeled choices and a notes field. Those notes stay in the browser and can be downloaded. They are not sent. The inquiry form and the estimate do not send information to a server.</p><h2>Ongoing improvements</h2><p>Accessibility is part of the site’s continuing development. We welcome feedback on barriers encountered when using the site. A direct business contact channel will be added before public launch.</p></div></section>'''
 page('/accessibility/','Accessibility | Las Olas Yacht Management','Keyboard use, the vessel estimate, reduced motion, and responsive layout on the Las Olas Yacht Management website.',inner_hero('An experience for everyone','Access, <em>considered.</em>','Our approach to a clear, comfortable website experience.',[('Accessibility',None)])+access)
-pricing_target = (BASE_PATH + '/pricing/') if BASE_PATH else '/pricing/'
-refresh = f'<meta http-equiv="refresh" content="0;url={pricing_target}">'
+estimate_target = (BASE_PATH + '/estimate/') if BASE_PATH else '/estimate/'
+refresh = f'<meta http-equiv="refresh" content="0;url={estimate_target}">'
 # October published these four addresses. Short names and hyphen variants
 # are covered too, so an old bookmark still reaches pricing.
 moved_pages = [
@@ -398,8 +384,8 @@ moved_pages = [
     ('/programs/sport-fish-care/', 'A spaced vessel-care address has moved | Las Olas', 'A spaced vessel-care address now opens basic management pricing.', ['Moved', 'Pricing']),
 ]
 for moved_path, moved_title, moved_desc, moved_names in moved_pages:
-    moved_body = inner_hero('Moved', 'This page<br><em>has moved.</em>', 'Basic management now lives on one pricing page.', [('Pricing', '/pricing/')], compact=True)
-    moved_body += '<div class="wrap content-section">' + button('Continue to pricing', '/pricing/') + '</div>'
+    moved_body = inner_hero('Moved', 'This page<br><em>has moved.</em>', 'Basic management now lives on the estimate.', [('Pricing', '/estimate/')], compact=True)
+    moved_body += '<div class="wrap content-section">' + button('Continue to the estimate', '/estimate/') + '</div>'
     page(moved_path, moved_title, moved_desc, moved_body, extra_head=refresh, crumb_names=moved_names)
 
 def walk_open(label, url):
@@ -422,9 +408,9 @@ WALK_STEPS = [
         'title': 'Three packages, priced by the foot',
         'why': 'The fee follows the yacht.',
         'body': 'Basic management is one program in three packages: $50, $60, and $70 per foot. Each package lists the system-check hours, the washdowns, and a visit report sent to the owner.',
-        'links': [('/pricing/', 'Open pricing')],
+        'links': [('/estimate/', 'See pricing')],
         'image': 'pricing.webp',
-        'alt': 'The pricing page, with three packages.',
+        'alt': 'Three packages on the homepage, with pricing on the estimate.',
     },
     {
         'id': 'estimate',
@@ -441,7 +427,7 @@ WALK_STEPS = [
         'num': '04',
         'title': 'Jake and Nelson',
         'why': 'The people who own the company do the work.',
-        'body': 'Jake Marcusky is a Partner and Captain. Nelson Pastor is a Partner and Multi-Marine Specialist. Their photographs and introductions are on the story page. Notes here can’t take a file. Send files to Brandon.',
+        'body': 'Jake Marcusky is a Partner and Captain. Nelson Pastor is a Partner and Multi-System Marine Specialist. Their photographs and introductions are on the story page. Notes here can’t take a file. Send files to Brandon.',
         'links': [('/about/', 'Open the story')],
         'image': 'about.webp',
         'alt': 'Jake Marcusky and Nelson Pastor on the story page.',
@@ -471,10 +457,10 @@ WALK_STEPS = [
         'num': '07',
         'title': 'Notes for this conversation',
         'why': 'What we will confirm together, in plain view.',
-        'body': 'A short list: the packages, the monthly basis, hours on larger yachts, and a few practical questions. Figures marked Draft are still open.',
-        'links': [('/pricing/#notes', 'Open the notes')],
+        'body': 'The estimate is the pricing page. Open questions about the packages stay in these meeting notes. Figures marked Draft on an add-on are still open.',
+        'links': [('/estimate/', 'Open the estimate')],
         'image': 'notes.webp',
-        'alt': 'The notes for this conversation, on the pricing page.',
+        'alt': 'The vessel estimate, which is now the pricing page.',
     },
     {
         'id': 'next',
@@ -544,10 +530,18 @@ def walkthrough_page():
 
 walkthrough_page()
 
-sitemap='<section class="content-section"><div class="wrap sitemap-grid"><div><h2>Explore Las Olas</h2>'+''.join(f'<a href="{url}">{label}</a>' for label,url in [('Home','/'),('Our approach','/about/'),('Pricing','/pricing/'),('Vessel estimate','/estimate/'),('The journal','/journal/'),('Contact','/contact/'),('Privacy','/privacy/'),('Accessibility','/accessibility/')])+'</div><div><h2>Yacht services</h2><a href="/services/">All services</a>'+''.join(f'<a href="/services/{s["slug"]}/">{E(s["short"])}</a>' for s in SERVICES)+'</div><div><h2>Basic management</h2><a href="/pricing/">The program</a><a href="/pricing/#brackets">Three packages</a><a href="/pricing/#included">What is included</a><a href="/pricing/#why-brackets">Why the packages differ</a><a href="/pricing/#notes">Notes for this conversation</a><a href="/estimate/">Vessel estimate</a><a href="/pricing.json">Pricing data (JSON)</a></div></div></section>'
+estimate_abs = ORIGIN + '/estimate/'
+pricing_refresh = f'<meta http-equiv="refresh" content="0;url={estimate_target}">'
+pricing_redirect = '<section class="content-section"><div class="wrap"><h1>Pricing has moved.</h1><p>Pricing now opens the vessel estimate.</p>' + button('Continue to the estimate', '/estimate/') + '</div></section>'
+page('/pricing/', 'Pricing has moved | Las Olas Yacht Management', 'The pricing address now opens the vessel estimate.', pricing_redirect, extra_head=pricing_refresh)
+pricing_file = OUT / 'pricing' / 'index.html'
+pricing_html = pricing_file.read_text().replace(ORIGIN + '/pricing/', estimate_abs)
+pricing_file.write_text(pricing_html)
+
+sitemap='<section class="content-section"><div class="wrap sitemap-grid"><div><h2>Explore Las Olas</h2>'+''.join(f'<a href="{url}">{label}</a>' for label,url in [('Home','/'),('Our approach','/about/'),('Pricing','/estimate/'),('The journal','/journal/'),('Contact','/contact/'),('Privacy','/privacy/'),('Accessibility','/accessibility/')])+'</div><div><h2>Yacht services</h2><a href="/services/">All services</a>'+''.join(f'<a href="/services/{s["slug"]}/">{E(s["short"])}</a>' for s in SERVICES)+'</div><div><h2>Basic management</h2><a href="/estimate/">See pricing</a><a href="/estimate/">Estimate your yacht</a><a href="/pricing.json">Pricing data (JSON)</a></div></div></section>'
 page('/sitemap/','Website Sitemap | Las Olas Yacht Management','Find yacht services, basic management pricing, the vessel estimate, and journal articles on the Las Olas website.',inner_hero('Find your course','Explore <em>Las Olas.</em>','A clear view of every page.',[('Sitemap',None)])+sitemap)
 page('/404/','Page Not Found | Las Olas Yacht Management','Find your way back to Las Olas Yacht Management.',inner_hero('A different course','Let’s get you<br><em>back to the water.</em>','This page could not be found. Explore our services or return to the homepage.')+'<div class="wrap content-section">'+button('Return home','/')+'</div>')
 (OUT/'404.html').write_text((OUT/'404/index.html').read_text())
-(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+path+'</loc></url>' for path in PAGES if path!='/404/')+'</urlset>')
+(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+path+'</loc></url>' for path in PAGES if path not in {'/404/', '/pricing/'})+'</urlset>')
 (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: '+BASE_PATH+'/404/\n')
 print(f'Generated {len(PAGES)} pages with unique metadata, schema, and sitemap.')

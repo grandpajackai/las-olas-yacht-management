@@ -212,9 +212,15 @@ class Audit:
                 if description[0] in descriptions:
                     self.fail(file, f"duplicate description with {descriptions[description[0]].relative_to(self.docs)}")
                 descriptions[description[0]] = file
-            if page.canonicals != [expected_url]:
-                self.fail(file, f"canonical must be {expected_url}, found {page.canonicals}")
-            required_meta = {"og:url": expected_url, "og:title": page.titles[0] if page.titles else "",
+            pricing_redirect = file == self.docs / "pricing" / "index.html"
+            canonical_url = (self.base + "estimate/") if pricing_redirect else expected_url
+            if page.canonicals != [canonical_url]:
+                self.fail(file, f"canonical must be {canonical_url}, found {page.canonicals}")
+            if pricing_redirect:
+                refresh = [attrs.get("content") or "" for tag, attrs in page.tags if tag == "meta" and attrs.get("http-equiv", "").lower() == "refresh"]
+                if not any("estimate/" in item for item in refresh):
+                    self.fail(file, "pricing redirect is missing a meta refresh to the estimate")
+            required_meta = {"og:url": canonical_url, "og:title": page.titles[0] if page.titles else "",
                              "og:description": description[0] if description else ""}
             for key, expected in required_meta.items():
                 if page.meta.get(key) != [expected]:
@@ -236,7 +242,8 @@ class Audit:
                     continue
                 self.check_schema_urls(schema, file)
                 graph = schema.get("@graph", []) if isinstance(schema, dict) else []
-                if not any(item.get("@type") == "WebPage" and item.get("url") == expected_url
+                webpage_url = (self.base + "estimate/") if file == self.docs / "pricing" / "index.html" else expected_url
+                if not any(item.get("@type") == "WebPage" and item.get("url") == webpage_url
                            for item in graph if isinstance(item, dict)):
                     self.fail(file, "JSON-LD is missing the matching WebPage URL")
             for attribute, raw in page.refs:
@@ -261,7 +268,7 @@ class Audit:
                     continue  # SVG filters in CSS reference the document in which the rule is used.
                 self.target(raw, source_url, file)
         expected_sitemap = {self.page_url(file) for file in self.pages
-                            if file not in {self.docs / "404.html", self.docs / "404/index.html"}}
+                            if file not in {self.docs / "404.html", self.docs / "404/index.html", self.docs / "pricing" / "index.html"}}
         try:
             sitemap = ET.parse(self.docs / "sitemap.xml")
             locations = [element.text or "" for element in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]

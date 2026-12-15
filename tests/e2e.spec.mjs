@@ -54,7 +54,7 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await expect(page.getByRole('heading', { name: /Jake and/ })).toBeVisible();
   await expect(page.locator('#owners')).toContainText('Jake Marcusky');
   await expect(page.locator('#owners')).toContainText('Nelson Pastor');
-  await expect(page.locator('#owners')).toContainText('Multi-Marine Specialist');
+  await expect(page.locator('#owners')).toContainText('Multi-System Marine Specialist');
   await expect(page.locator('#owners img[src*="jake-marcusky"]')).toBeVisible();
   await expect(page.locator('#owners img[src*="nelson-pastor"]')).toBeVisible();
   await expect(page.locator('#owner-app')).toContainText('preview with sample records');
@@ -71,6 +71,10 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await expect(page.locator('#pricing-preview [data-bracket-id="b-20-40"]')).not.toContainText('Draft');
   await expect(page.locator('#pricing-preview [data-bracket-id="b-40-60"]')).not.toContainText('Draft');
   await expect(page.locator('#pricing-preview [data-bracket-id="b-60-80"]')).not.toContainText('Draft');
+  await expect(page.locator('#pricing-preview [data-bracket-id="b-20-40"]')).toContainText('6 system-check hours');
+  await expect(page.locator('#pricing-preview [data-bracket-id="b-40-60"]')).toContainText('8 system-check hours');
+  await expect(page.locator('#pricing-preview [data-bracket-id="b-60-80"]')).toContainText('10 system-check hours');
+  await expect(page.locator('#pricing-preview')).toContainText('visit report');
   const homeText = await page.locator('body').innerText();
   expect(homeText).not.toMatch(/\bmechanic\b/i);
   expect(homeText).not.toMatch(/ladder of packages/i);
@@ -89,38 +93,24 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await expect(page.locator('img[src*="nelson-pastor"]')).toBeVisible();
   await expect(page.locator('body')).toContainText('USCG 100 Ton');
   await expect(page.locator('body')).toContainText('ABYC Certified');
-  await expect(page.locator('body')).toContainText('Multi-Marine Specialist');
+  await expect(page.locator('body')).toContainText('Multi-System Marine Specialist');
   await expect(page.locator('body')).not.toContainText('Name and photograph to come.');
   await expect(page.locator('body')).not.toContainText('Needs Las Olas');
   await expectNoOverflow(page);
   await shot(page, 'about');
 
+  const pricingResponse = await page.request.get('pricing/');
+  expect(pricingResponse.ok()).toBeTruthy();
+  const pricingHtml = await pricingResponse.text();
+  expect(pricingHtml).toContain('noindex');
+  expect(pricingHtml).toContain('http-equiv="refresh"');
+  expect(pricingHtml).toContain('/estimate/');
+  expect(pricingHtml).toContain('rel="canonical"');
+  expect(pricingHtml).not.toContain('/pricing/#');
   await page.goto('./pricing/');
-  await settle(page);
+  await expect(page).toHaveURL(/estimate\/$/);
+  await expect(page.locator('#vessel-length')).toBeVisible();
   await noindex(page);
-  await expect(page.locator('.draft-ribbon')).toContainText('Working figures for this conversation');
-  await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).toContainText('20–under 40 ft');
-  await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).toContainText('6 system-check hours');
-  await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).not.toContainText('Draft');
-  await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).toContainText('40–under 60 ft');
-  await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).not.toContainText('Draft');
-  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).not.toContainText('Draft');
-  await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).toContainText('8 system-check hours');
-  await expect(page.locator('#brackets [data-bracket-id="b-60-80"]')).toContainText('10 system-check hours');
-  await expect(page.locator('.edge-rule')).toContainText('40 ft takes the middle rate');
-  await expect(page.locator('#included')).toContainText('Biweekly system checks');
-  await expect(page.locator('#included')).toContainText('Two washdowns a month');
-  await expect(page.locator('#brackets [data-bracket-id="b-20-40"]')).toContainText('visit report');
-  await expect(page.locator('#brackets [data-bracket-id="b-40-60"]')).toContainText('8 system-check hours');
-  await expect(page.locator('#brackets')).toContainText('Questions? Reach out');
-  await expect(page.locator('#system-checks')).toContainText('A/C strainer cleaning');
-  await expect(page.locator('#why-brackets')).toContainText('beam widens');
-  await expect(page.locator('#notes')).toContainText('40–70, and 70–98');
-  await expect(page.locator('#notes')).toContainText('still a preview');
-  await expect(page.locator('body')).not.toContainText('was not stated');
-  await expect(page.locator('body')).not.toContainText('Needs Las Olas confirmation');
-  await expectNoOverflow(page);
-  await shot(page, 'pricing');
 });
 
 test('calculator prices the published edges and refuses a bad length', async ({ page }, info) => {
@@ -286,14 +276,14 @@ test('navigation reaches the estimate without a horizontal scroll', async ({ pag
   await settle(page);
   if (info.project.name === 'mobile') {
     await page.getByRole('button', { name: 'Open navigation' }).click();
-    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Estimate' }).click();
+    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Pricing' }).click();
   } else {
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Estimate' }).click();
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Pricing' }).click();
   }
   await expect(page).toHaveURL(/estimate\/$/);
   await expect(page.locator('#vessel-length')).toBeVisible();
-  await page.goto('./pricing/');
-  await page.getByRole('link', { name: 'Estimate a yacht' }).click();
+  await page.goto('./');
+  await page.getByRole('link', { name: 'See pricing' }).first().click();
   await expect(page).toHaveURL(/estimate\/$/);
   await expectNoOverflow(page);
 
@@ -331,14 +321,15 @@ test('old program addresses point at pricing', async ({ page }) => {
     const html = await response.text();
     expect(html, path).toContain('noindex');
     expect(html, path).toContain('http-equiv="refresh"');
-    expect(html, path).toContain('/pricing/');
+    expect(html, path).toContain('/estimate/');
+    expect(html, path).not.toContain('/pricing/');
     const copy = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\s(?:href|src|content)="[^"]*"/gi, '');
     expect(copy, path).not.toMatch(/Essential Care|Coastal Care|Complete Management|Sportfish/i);
   }
   await page.goto('./programs/essential/');
-  await expect(page).toHaveURL(/pricing\/$/);
+  await expect(page).toHaveURL(/estimate\/$/);
   await page.goto('./programs/coastal/');
-  await expect(page).toHaveURL(/pricing\/$/);
+  await expect(page).toHaveURL(/estimate\/$/);
   await noindex(page);
 });
 
