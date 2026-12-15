@@ -42,7 +42,7 @@ test('the walkthrough is unlisted, self-contained, and keeps notes locally', asy
   await expect(page.locator('#step-estimate')).toContainText('budgetary');
   await expect(page.locator('#step-owners')).toContainText('Jake Marcusky');
   await expect(page.locator('#step-owners')).toContainText('Nelson Pastor');
-  await expect(page.locator('#step-owners')).toContainText('Multi-Marine Specialist');
+  await expect(page.locator('#step-owners')).toContainText('Multi-System Marine Specialist');
   await expect(page.locator('#step-owners')).toContainText('Send files to Brandon');
   await expect(page.locator('#step-owners')).not.toContainText(/still to come/i);
   await expect(page.locator('#step-app')).toContainText('Yacht owner');
