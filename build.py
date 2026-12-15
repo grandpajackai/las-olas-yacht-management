@@ -5,9 +5,37 @@ from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).parent
 OUT = ROOT / 'docs'
-ORIGIN = os.environ.get('SITE_URL', 'https://grandpajackai.github.io/las-olas-yacht-management').rstrip('/')
-BASE_PATH = urlsplit(ORIGIN).path.rstrip('/')
-REVIEW_PREVIEW = os.environ.get('REVIEW_PREVIEW', '1') != '0'
+
+def site_root():
+    """Absolute origin and path prefix.
+
+    SITE_BASE is the path. '/' is the custom domain root. A project-pages
+    preview can set SITE_BASE=/las-olas-yacht-management. SITE_URL, when set,
+    replaces both the host and the path.
+    """
+    explicit = os.environ.get('SITE_URL', '').strip()
+    if explicit:
+        origin = explicit.rstrip('/')
+        return origin, urlsplit(origin).path.rstrip('/')
+    host = os.environ.get('SITE_HOST', 'https://lasolasym.com').rstrip('/')
+    base = os.environ.get('SITE_BASE', '/').strip() or '/'
+    if not base.startswith('/'):
+        base = '/' + base
+    base_path = '' if base == '/' else base.rstrip('/')
+    return host + base_path, base_path
+
+ORIGIN, BASE_PATH = site_root()
+# One switch for search indexing. Leave it on until inquiry forms deliver
+# and the owner asks for the site to be indexed. NOINDEX=0 (or the older
+# REVIEW_PREVIEW=0) removes the meta robots tag and publishes the sitemap
+# from robots.txt. The 404 disallow stays either way.
+if 'NOINDEX' in os.environ:
+    NOINDEX = os.environ['NOINDEX'] != '0'
+elif 'REVIEW_PREVIEW' in os.environ:
+    NOINDEX = os.environ['REVIEW_PREVIEW'] != '0'
+else:
+    NOINDEX = True
+PORTAL_URL = os.environ.get('PORTAL_URL', 'https://app.lasolasym.com').rstrip('/') + '/'
 ASSET_VERSION = hashlib.sha256(b''.join((OUT / 'assets' / name).read_bytes() for name in ['site.css', 'site.js', 'pricing-engine.js', 'walkthrough.js'])).hexdigest()[:12]
 DATA = json.loads((ROOT / 'content.json').read_text())
 PRICING = json.loads((ROOT / 'pricing.json').read_text())
@@ -223,7 +251,7 @@ def page(path, title, desc, body, schema=None, extra_head='', body_class='', cru
         doc = re.sub(r'(\b(?:href|src)=\")/(?!/)', lambda match: match[1] + BASE_PATH + '/', doc)
     for asset in ['site.css', 'site.js', 'pricing-engine.js', 'walkthrough.js']:
         doc = doc.replace('/assets/' + asset + '"', '/assets/' + asset + '?v=' + ASSET_VERSION + '"')
-    if REVIEW_PREVIEW and path != '/404/':
+    if NOINDEX and path != '/404/':
         doc = doc.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
     dest=OUT / path.strip('/') / 'index.html'
     dest.parent.mkdir(parents=True,exist_ok=True)
@@ -272,7 +300,7 @@ app_features = [
     ('Vessels', 'Switch between vessels.'),
 ]
 app_cards = ''.join(f'<article class="app-card"><h3>{E(title)}</h3><p>{E(text)}</p></article>' for title, text in app_features)
-app_home = f'''<section class="content-section app-section" id="owner-app"><div class="wrap"><span class="eyebrow">The owner app</span><h2 style="margin-top:18px">Your yacht,<br><em>in your pocket.</em></h2><p class="section-lead">The owner app is a preview with sample records. It shows the plan for your yacht and the work around it. It is not a live account.</p><div class="app-grid">{app_cards}</div><p class="preview-note">Sample vessels and sample records, for this conversation.</p><div class="mid-cta">{button('Open the preview','https://grandpajackai.github.io/las-olas-client-portal/')}{link('See pricing','/estimate/')}</div></div></section>'''
+app_home = f'''<section class="content-section app-section" id="owner-app"><div class="wrap"><span class="eyebrow">The owner app</span><h2 style="margin-top:18px">Your yacht,<br><em>in your pocket.</em></h2><p class="section-lead">The owner app is a preview with sample records. It shows the plan for your yacht and the work around it. It is not a live account.</p><div class="app-grid">{app_cards}</div><p class="preview-note">Sample vessels and sample records, for this conversation.</p><div class="mid-cta">{button('Open the preview', PORTAL_URL)}{link('See pricing','/estimate/')}</div></div></section>'''
 page('/','Las Olas Yacht Management | Fort Lauderdale','Yacht management in Fort Lauderdale, owned by a captain and a Multi-System Marine Specialist. Three packages, priced per foot, with a vessel estimate.',hero+ribbon+owners_home+intro+pricing_home+app_home+services_home+journey+journal_home+cta())
 
 catalog_note='<p class="catalog-note">Basic management includes a set list of care. The services on this page can be discussed, and they are not automatically inside a package. Services outside the package are quoted separately. '+link('See pricing','/estimate/')+' '+link('What the owner app does','/#owner-app')+'</p>'
@@ -438,7 +466,7 @@ WALK_STEPS = [
         'title': 'The client app',
         'why': 'The same care, visible from your phone.',
         'body': 'The website explains the owner app: your plan, service history, requests, approvals, the schedule, documents, notifications, and switching between vessels. Open the app, choose Yacht owner, then Enter the preview. The vessels and records are samples.',
-        'links': [('https://grandpajackai.github.io/las-olas-client-portal/', 'Open the app')],
+        'links': [(PORTAL_URL, 'Open the app')],
         'image': 'portal.webp',
         'alt': 'The owner app on Your plan, with sample records for this conversation.',
     },
@@ -543,5 +571,9 @@ page('/sitemap/','Website Sitemap | Las Olas Yacht Management','Find yacht servi
 page('/404/','Page Not Found | Las Olas Yacht Management','Find your way back to Las Olas Yacht Management.',inner_hero('A different course','Let’s get you<br><em>back to the water.</em>','This page could not be found. Explore our services or return to the homepage.')+'<div class="wrap content-section">'+button('Return home','/')+'</div>')
 (OUT/'404.html').write_text((OUT/'404/index.html').read_text())
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+path+'</loc></url>' for path in PAGES if path not in {'/404/', '/pricing/'})+'</urlset>')
-(OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: '+BASE_PATH+'/404/\n')
+robots = 'User-agent: *\nAllow: /\nDisallow: '+BASE_PATH+'/404/\n'
+if not NOINDEX:
+    robots += 'Sitemap: '+ORIGIN+'/sitemap.xml\n'
+(OUT/'robots.txt').write_text(robots)
+(OUT/'CNAME').write_text(urlsplit(ORIGIN).hostname + '\n')
 print(f'Generated {len(PAGES)} pages with unique metadata, schema, and sitemap.')

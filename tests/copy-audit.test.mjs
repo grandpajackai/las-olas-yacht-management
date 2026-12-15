@@ -52,6 +52,19 @@ test('generated pages stay noindex and do not name the retired tiers', () => {
   }
   const robots = readFileSync(join(root, 'docs', 'robots.txt'), 'utf8');
   assert.doesNotMatch(robots, /Sitemap:/i);
+  assert.match(robots, /^Disallow: \/404\/$/m);
+  assert.equal(readFileSync(join(root, 'docs', 'CNAME'), 'utf8').trim(), 'lasolasym.com');
+  const home = readFileSync(join(root, 'docs', 'index.html'), 'utf8');
+  assert.match(home, /rel="canonical" href="https:\/\/lasolasym\.com\/"/);
+  assert.match(home, /property="og:url" content="https:\/\/lasolasym\.com\/"/);
+  assert.match(home, /href="https:\/\/app\.lasolasym\.com\/"/);
+  assert.doesNotMatch(home, /las-olas-yacht-management/);
+  const sitemap = readFileSync(join(root, 'docs', 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /<loc>https:\/\/lasolasym\.com\/</);
+  assert.doesNotMatch(sitemap, /github\.io/);
+  const pricing = readFileSync(join(root, 'docs', 'pricing', 'index.html'), 'utf8');
+  assert.match(pricing, /http-equiv="refresh" content="0;url=\/estimate\/"/);
+  assert.match(pricing, /rel="canonical" href="https:\/\/lasolasym\.com\/estimate\/"/);
   assert.equal(existsSync(join(root, 'docs', 'programs', 'index.html')), true);
   assert.equal(existsSync(join(root, 'docs', 'programs', 'essential-care', 'index.html')), true);
 });
