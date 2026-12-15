@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4173;
-const baseURL = `http://127.0.0.1:${port}/las-olas-yacht-management/`;
+const baseURL = `http://127.0.0.1:${port}/`;
 
 export default defineConfig({
   testDir: 'tests',
@@ -12,7 +12,7 @@ export default defineConfig({
   forbidOnly: true,
   use: { baseURL },
   webServer: {
-    command: `mkdir -p .serve && ln -sfn "$(pwd)/docs" .serve/las-olas-yacht-management && python3 -m http.server ${port} --bind 127.0.0.1 --directory .serve`,
+    command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory docs`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 20000,

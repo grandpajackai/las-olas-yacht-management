@@ -1,6 +1,6 @@
 # Las Olas Yacht Management — review website
 
-Public desktop and mobile design preview: https://grandpajackai.github.io/las-olas-yacht-management/
+Prepared for https://lasolasym.com/. The pull request that points the site there is not the live switch. See `GO-LIVE.md`.
 
 This static review site uses original editorial copy, a deep teal / ivory / gold visual system, self-hosted fonts, and a scroll-driven yacht journey. It contains the service pages, one basic management program priced per linear foot, a vessel estimate, a journal, and an inquiry brief generator.
 
@@ -24,7 +24,7 @@ npx playwright test
 
 Figures marked on the site still need Las Olas to confirm them. The running list is `NEEDS-LAS-OLAS-CONFIRMATION.md`.
 
-The default site URL includes the GitHub repository prefix. To prepare a different domain, set `SITE_URL` when running the generator. `REVIEW_PREVIEW=0` removes the preview's search-engine noindex setting for a confirmed production launch. Public review does not require sign-in; noindex is a search-engine instruction, not access control.
+`build.py` publishes at the domain root. `SITE_BASE=/` is the default. `SITE_HOST` defaults to `https://lasolasym.com`. Set `SITE_URL` to replace the host and the path together, for example a project-pages preview. `NOINDEX` stays on (`NOINDEX=0`, or the older `REVIEW_PREVIEW=0`, is the one switch that removes the noindex tag and adds the sitemap to `robots.txt`). Public review does not require sign-in; noindex is a search-engine instruction, not access control. Inquiry forms still do not send.
 
 ## Review scope
 

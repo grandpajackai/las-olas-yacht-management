@@ -32,10 +32,12 @@ test('the walkthrough is unlisted, self-contained, and keeps notes locally', asy
   expect(hrefs).toHaveLength(9);
   const unique = [...new Set(hrefs)];
   for (const href of unique) {
+    const host = new URL(href).hostname;
+    if (host !== '127.0.0.1') continue;
     const response = await page.request.get(href);
     expect(response.status(), href).toBeLessThan(400);
   }
-  await expect(page.locator('a.walk-open[href*="las-olas-client-portal"]')).toHaveCount(1);
+  await expect(page.locator('a.walk-open[href="https://app.lasolasym.com/"]')).toHaveCount(1);
   await expect(page.locator('#step-pricing')).toContainText('three packages');
   await expect(page.locator('#step-pricing')).not.toContainText(/menu of packages/i);
   await expect(page.locator('#step-estimate')).toContainText('52 ft');

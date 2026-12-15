@@ -39,7 +39,7 @@ A stainless and metal detail could be a fifth extra. It is not in `pricing.json`
 - Owners are presented as a captain and a Multi-System Marine Specialist.
 - The estimate and the inquiry stay in the browser. Nothing is sent.
 - Illustrative yacht photography is labeled as such. There are no testimonials, client counts, license numbers, or insurance claims on the site.
-- Every page stays `noindex`. `robots.txt` does not publish a sitemap.
+- Every page stays `noindex`. `robots.txt` does not publish a sitemap. Go-live on lasolasym.com does not flip this. Forms still do not deliver. `NOINDEX=0` is the later switch.
 
 ## Update, 14 December 2026
 

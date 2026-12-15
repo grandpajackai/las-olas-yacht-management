@@ -4,7 +4,7 @@
 Uses only Python's standard library. Run after ``python3 build.py``::
 
     python3 scripts/check-site.py
-    python3 scripts/check-site.py --url https://grandpajackai.github.io/las-olas-yacht-management/
+    python3 scripts/check-site.py --url https://lasolasym.com/
 
 The live check reads every emitted HTML page and asset, verifies its exact deployed
 contents, and requests an unknown route to check the branded HTTP 404 response.
@@ -281,8 +281,15 @@ class Audit:
             self.errors.append(f"sitemap.xml: {error}")
         try:
             robots = (self.docs / "robots.txt").read_text(encoding="utf-8")
-            if re.search(r"^Sitemap:", robots, re.M | re.I):
+            noindex = any('noindex' in item for item in (homepage.meta.get('robots') or []))
+            disallow = f"Disallow: {self.base_path}/404/"
+            if disallow not in robots.splitlines():
+                self.errors.append(f"robots.txt: expected {disallow}")
+            has_sitemap = re.search(r"^Sitemap:", robots, re.M | re.I)
+            if noindex and has_sitemap:
                 self.errors.append("robots.txt: omit the Sitemap line while every page is noindex")
+            if not noindex and not re.search(r"^Sitemap:\s*" + re.escape(self.base + "sitemap.xml") + r"\s*$", robots, re.M):
+                self.errors.append("robots.txt: publish the sitemap when pages are indexable")
         except OSError as error:
             self.errors.append(f"robots.txt: {error}")
 
@@ -299,7 +306,7 @@ def request(url: str) -> tuple[int, bytes, str]:
 def live_check(audit: Audit, deployment: str):
     deployment = deployment.rstrip("/") + "/"
     if deployment != audit.base:
-        audit.errors.append(f"Live URL {deployment} does not match the generated canonical base {audit.base}; rebuild with SITE_URL first.")
+        audit.errors.append(f"Live URL {deployment} does not match the generated canonical base {audit.base}; rebuild with SITE_BASE or SITE_URL first.")
         return
     files = sorted(file for file in audit.docs.rglob("*")
                    if file.is_file() and (file.suffix == ".html" or "assets" in file.relative_to(audit.docs).parts
