@@ -40,6 +40,7 @@ A stainless and metal detail could be a fifth extra. It is not in `pricing.json`
 - The estimate and the inquiry stay in the browser. Nothing is sent.
 - Illustrative yacht photography is labeled as such. There are no testimonials, client counts, license numbers, or insurance claims on the site.
 - Every page stays `noindex`. `robots.txt` does not publish a sitemap. Go-live on lasolasym.com does not flip this. Forms still do not deliver. `NOINDEX=0` is the later switch.
+- The owner asked that the three package cards not appear on the public site. The estimate calculator remains. The brackets stay in `pricing.json` so that calculator can still price a length.
 
 ## Update, 14 December 2026
 

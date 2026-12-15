@@ -137,31 +137,6 @@ def draft_ribbon(href=None):
     more = f'<a href="{href}">Notes for this conversation</a>' if href else ''
     return f'<p class="draft-ribbon"><span>Working figures for this conversation. Open items are marked.</span>{more}</p>'
 
-def package_includes(bracket):
-    hours = int(bracket['systemCheckHoursPerMonth'])
-    # 8 and 10 hours are both working figures. The cards do not mark one of
-    # them and not the other. pricing.json is unchanged; the notes carry it.
-    return f'''<ul class="package-includes">
-          <li>{hours} system-check hours a month</li>
-          <li>Two washdowns a month</li>
-          <li>A visit report sent to the owner after each visit, in the app</li>
-          <li><a href="/contact/">Questions? Reach out</a></li>
-        </ul>'''
-
-def bracket_cards(anchor=False):
-    cards = []
-    for bracket in PRICING['brackets']:
-        hours = int(bracket['systemCheckHoursPerMonth'])
-        cards.append(f'''<article class="bracket-card package-card" data-bracket-id="{E(bracket["id"])}" data-hours="{hours}" data-hours-status="{E(bracket["hoursStatus"])}">
-          <p class="package-kicker">Package</p>
-          <h3>{E(bracket["label"])}</h3>
-          <p class="rate">{cents_to_short(bracket["rateCentsPerFoot"])}<span>per ft</span></p>
-          <p class="story">{E(bracket["story"])}</p>
-          {package_includes(bracket)}
-        </article>''')
-    ident = ' id="brackets"' if anchor else ''
-    return f'<div class="bracket-grid"{ident}>' + ''.join(cards) + '</div>'
-
 def owner_figure(owner, full=False):
     if full:
         paragraphs = ''.join(f'<p class="owner-bio">{E(paragraph)}</p>' for paragraph in owner.get('bio', []))
@@ -272,7 +247,7 @@ def service_cards(feature=False, heading=3):
     for i,s in enumerate(SERVICES):
         cards+=f'<a class="service-card" href="/services/{s["slug"]}/"><span class="service-number">0{i+1}</span>{ARROW}<h3>{E(s["short"])}</h3><p>{descriptions[i]}</p></a>'
     if feature:
-        cards+=f'''<div class="service-card feature"><img class="feature-image" src="/assets/yacht-detail.webp" alt="Illustrative photograph of a teak deck and seating on a yacht. Not a client vessel." loading="lazy" width="1672" height="941"><div><span class="eyebrow gold">One program</span><h3>Three packages.<br>Every detail considered.</h3><p>Basic management is three packages, priced by the foot. Services outside a package are quoted separately.</p>{link('See pricing','/estimate/')}</div></div>'''
+        cards+=f'''<div class="service-card feature"><img class="feature-image" src="/assets/yacht-detail.webp" alt="Illustrative photograph of a teak deck and seating on a yacht. Not a client vessel." loading="lazy" width="1672" height="941"><div><span class="eyebrow gold">Basic management</span><h3>Priced to the yacht<br>in front of you.</h3><p>Enter a length. The monthly total is a budgetary estimate. Services outside that care are quoted separately.</p>{link('See pricing','/estimate/')}</div></div>'''
     return '<div class="service-grid">'+cards.replace('<h3>',f'<h{heading}>').replace('</h3>',f'</h{heading}>')+'</div>'
 
 def articles_grid(heading=3):
@@ -281,14 +256,13 @@ def articles_grid(heading=3):
 def process():
     return '''<section class="content-section subtle"><div class="wrap"><span class="eyebrow">Simple, from the start</span><h2 style="margin-top:20px">A clear course <em>forward.</em></h2><div class="process-grid"><div class="process-item"><span class="eyebrow gold">01 / Understand</span><h3>Begin with your yacht.</h3><p>Share the vessel, its home berth, your plans, and the support you value most.</p></div><div class="process-item"><span class="eyebrow gold">02 / Define</span><h3>Make the details clear.</h3><p>Agree on the services, schedule, responsibilities, and communication that fit your ownership.</p></div><div class="process-item"><span class="eyebrow gold">03 / Coordinate</span><h3>Bring the plan to life.</h3><p>Connect the work and the people, with useful updates and decisions brought into focus.</p></div></div></div></section>'''
 
-hero='''<section class="hero"><img class="hero-image" src="/assets/ocean-hero.webp" alt="Illustrative photograph of a white motor yacht on the ocean, created for this design. Not a client vessel." width="1672" height="941" fetchpriority="high"><div class="hero-shade"></div><div class="wrap"><span class="eyebrow gold">Fort Lauderdale &nbsp; · &nbsp; South Florida</span><h1>The art of<br><em>effortless</em><br>ownership.</h1><p class="hero-description">Owned by a captain and a Multi-System Marine Specialist.<br>Three packages, priced to the yacht in front of you.</p><div class="hero-actions">'''+button('Estimate your yacht','/estimate/','light')+link('See pricing','/estimate/')+'''</div></div><div class="hero-bottom"><a href="#owners" class="scroll-cue">SCROLL TO THE OWNERS</a><span class="hero-aside"><span class="hero-note">Jake Marcusky and Nelson Pastor.</span><span class="hero-caption">Illustrative imagery</span></span></div></section>'''
-ribbon='<div class="service-ribbon"><div class="wrap">'+''.join('<span>'+E(label)+'</span>'+('<b aria-hidden="true">·</b>' if i<4 else '') for i,label in enumerate(['CAPTAIN & SPECIALIST','BASIC MANAGEMENT','THREE PACKAGES','FORT LAUDERDALE','SOUTH FLORIDA']))+'</div></div>'
-intro='''<section class="wrap intro"><div class="reveal"><span class="eyebrow">01 / A more considered approach</span><h2>Your time belongs<br>on the <em>water.</em></h2></div><div class="intro-copy reveal"><p>A yacht should open up your world. The maintenance, planning, and countless details behind it deserve a clear, considered approach.</p><p>Las Olas is owned by a captain and a Multi-System Marine Specialist. Basic management is one program in three packages, priced to the yacht.</p>'''+link('Discover our approach','/about/')+'''</div></section>'''
-services_home='''<section class="services-section"><div class="wrap"><div class="section-head reveal"><div><span class="eyebrow">03 / The details, taken care of</span><h2>One yacht.<br><em>Every consideration.</em></h2></div>'''+link('All yacht services','/services/')+'''</div>'''+service_cards(True)+'''</div></section>'''
-journey='''<section class="journey" id="journey" aria-label="An interactive journey from dockside to departure"><div class="journey-stage"><svg width="0" height="0" aria-hidden="true"><filter id="water-noise"><feTurbulence type="fractalNoise" baseFrequency=".028 .12" numOctaves="3" seed="4"/><feColorMatrix type="saturate" values="0"/></filter></svg><div class="ocean-grain"></div><div class="compass" aria-hidden="true"><span>N</span></div><div class="boat-scene" aria-hidden="true"><div class="boat-wake"></div><img class="journey-boat" src="/assets/yacht-top.webp" alt="" width="1024" height="1536" loading="lazy"></div><div class="wrap"><span class="eyebrow gold">04 / Follow the journey</span><h2>From dockside<br>to <em>departure.</em></h2><p class="journey-summary">Scroll to set sail. Behind every effortless day on the water is a thoughtful course of care.</p><div class="journey-navigation" aria-label="Stages of yacht care"><button class="journey-step active" data-step="0" aria-pressed="true"><span>01</span>Considered care</button><button class="journey-step" data-step="1" aria-pressed="false"><span>02</span>Clear coordination</button><button class="journey-step" data-step="2" aria-pressed="false"><span>03</span>Time to enjoy</button></div><p id="journey-description" class="journey-description">Routine checks, thoughtful upkeep, and a clear picture of your vessel’s condition.</p></div><span class="journey-coordinates">YOUR YACHT. YOUR HORIZON.</span><div class="journey-progress" aria-hidden="true"><span></span></div></div></section>'''
+hero='''<section class="hero"><img class="hero-image" src="/assets/ocean-hero.webp" alt="Illustrative photograph of a white motor yacht on the ocean, created for this design. Not a client vessel." width="1672" height="941" fetchpriority="high"><div class="hero-shade"></div><div class="wrap"><span class="eyebrow gold">Fort Lauderdale &nbsp; · &nbsp; South Florida</span><h1>The art of<br><em>effortless</em><br>ownership.</h1><p class="hero-description">Owned by a captain and a Multi-System Marine Specialist.<br>A budgetary estimate for the yacht in front of you.</p><div class="hero-actions">'''+button('Estimate your yacht','/estimate/','light')+link('See pricing','/estimate/')+'''</div></div><div class="hero-bottom"><a href="#owners" class="scroll-cue">SCROLL TO THE OWNERS</a><span class="hero-aside"><span class="hero-note">Jake Marcusky and Nelson Pastor.</span><span class="hero-caption">Illustrative imagery</span></span></div></section>'''
+ribbon='<div class="service-ribbon"><div class="wrap">'+''.join('<span>'+E(label)+'</span>'+('<b aria-hidden="true">·</b>' if i<4 else '') for i,label in enumerate(['CAPTAIN & SPECIALIST','BASIC MANAGEMENT','VESSEL ESTIMATE','FORT LAUDERDALE','SOUTH FLORIDA']))+'</div></div>'
+intro='''<section class="wrap intro"><div class="reveal"><span class="eyebrow">01 / A more considered approach</span><h2>Your time belongs<br>on the <em>water.</em></h2></div><div class="intro-copy reveal"><p>A yacht should open up your world. The maintenance, planning, and countless details behind it deserve a clear, considered approach.</p><p>Las Olas is owned by a captain and a Multi-System Marine Specialist. The monthly figure is a budgetary estimate for the yacht.</p>'''+link('Discover our approach','/about/')+'''</div></section>'''
+services_home='''<section class="services-section"><div class="wrap"><div class="section-head reveal"><div><span class="eyebrow">02 / The details, taken care of</span><h2>One yacht.<br><em>Every consideration.</em></h2></div>'''+link('All yacht services','/services/')+'''</div>'''+service_cards(True)+'''</div></section>'''
+journey='''<section class="journey" id="journey" aria-label="An interactive journey from dockside to departure"><div class="journey-stage"><svg width="0" height="0" aria-hidden="true"><filter id="water-noise"><feTurbulence type="fractalNoise" baseFrequency=".028 .12" numOctaves="3" seed="4"/><feColorMatrix type="saturate" values="0"/></filter></svg><div class="ocean-grain"></div><div class="compass" aria-hidden="true"><span>N</span></div><div class="boat-scene" aria-hidden="true"><div class="boat-wake"></div><img class="journey-boat" src="/assets/yacht-top.webp" alt="" width="1024" height="1536" loading="lazy"></div><div class="wrap"><span class="eyebrow gold">03 / Follow the journey</span><h2>From dockside<br>to <em>departure.</em></h2><p class="journey-summary">Scroll to set sail. Behind every effortless day on the water is a thoughtful course of care.</p><div class="journey-navigation" aria-label="Stages of yacht care"><button class="journey-step active" data-step="0" aria-pressed="true"><span>01</span>Considered care</button><button class="journey-step" data-step="1" aria-pressed="false"><span>02</span>Clear coordination</button><button class="journey-step" data-step="2" aria-pressed="false"><span>03</span>Time to enjoy</button></div><p id="journey-description" class="journey-description">Routine checks, thoughtful upkeep, and a clear picture of your vessel’s condition.</p></div><span class="journey-coordinates">YOUR YACHT. YOUR HORIZON.</span><div class="journey-progress" aria-hidden="true"><span></span></div></div></section>'''
 owners_home=f'''<section class="approach-block owners-band" id="owners"><div class="owner-portraits">{owner_cards()}</div><div class="approach-text"><span class="eyebrow gold">The owners</span><h2>Jake and<br><em>Nelson.</em></h2><p>Jake Marcusky is a Partner and Captain. Nelson Pastor is a Partner and Multi-System Marine Specialist. The people who own Las Olas are the people who run the yachts and the people who keep them running.</p><div class="values"><div class="value"><span>01</span><div><h3>Jake Marcusky</h3><p>Captain. Questions about how the yacht is run sit with an owner.</p></div></div><div class="value"><span>02</span><div><h3>Nelson Pastor</h3><p>Multi-System Marine Specialist. Questions about how the yacht is kept running sit with an owner.</p></div></div><div class="value"><span>03</span><div><h3>One company.</h3><p>No separate desk between those two kinds of judgment.</p></div></div></div>{link('The full introduction','/about/')}</div></section>'''
-pricing_home=f'''<section class="programs-section" id="pricing-preview"><div class="wrap"><div class="section-head"><div><span class="eyebrow">02 / Basic management</span><h2>One program.<br><em>Three packages.</em></h2></div>{link('See pricing','/estimate/')}</div><p class="section-lead">{E(PRICING['program']['summary'])} The monthly fee follows the length of the yacht.</p>{bracket_cards(False)}<div class="mid-cta">{button('Estimate your yacht','/estimate/')}{link('See pricing','/estimate/')}</div></div></section>'''
-journal_home='''<section class="journal-section"><div class="wrap"><div class="section-head reveal"><div><span class="eyebrow">05 / The journal</span><h2>A little perspective.<br><em>A better experience.</em></h2></div>'''+link('Explore the journal','/journal/')+'</div>'+articles_grid()+'</div></section>'
+journal_home='''<section class="journal-section"><div class="wrap"><div class="section-head reveal"><div><span class="eyebrow">04 / The journal</span><h2>A little perspective.<br><em>A better experience.</em></h2></div>'''+link('Explore the journal','/journal/')+'</div>'+articles_grid()+'</div></section>'
 app_features = [
     ('Your plan', 'The basic management estimate priced by length, what is included, and add-ons.'),
     ('Service history', 'Inspections, completed work, and published reports.'),
@@ -301,7 +275,7 @@ app_features = [
 ]
 app_cards = ''.join(f'<article class="app-card"><h3>{E(title)}</h3><p>{E(text)}</p></article>' for title, text in app_features)
 app_home = f'''<section class="content-section app-section" id="owner-app"><div class="wrap"><span class="eyebrow">The owner app</span><h2 style="margin-top:18px">Your yacht,<br><em>in your pocket.</em></h2><p class="section-lead">The owner app is a preview with sample records. It shows the plan for your yacht and the work around it. It is not a live account.</p><div class="app-grid">{app_cards}</div><p class="preview-note">Sample vessels and sample records, for this conversation.</p><div class="mid-cta">{button('Open the preview', PORTAL_URL)}{link('See pricing','/estimate/')}</div></div></section>'''
-page('/','Las Olas Yacht Management | Fort Lauderdale','Yacht management in Fort Lauderdale, owned by a captain and a Multi-System Marine Specialist. Three packages, priced per foot, with a vessel estimate.',hero+ribbon+owners_home+intro+pricing_home+app_home+services_home+journey+journal_home+cta())
+page('/','Las Olas Yacht Management | Fort Lauderdale','Yacht management in Fort Lauderdale, owned by a captain and a Multi-System Marine Specialist, with a budgetary vessel estimate.',hero+ribbon+owners_home+intro+app_home+services_home+journey+journal_home+cta())
 
 catalog_note='<p class="catalog-note">Basic management includes a set list of care. The services on this page can be discussed, and they are not automatically inside a package. Services outside the package are quoted separately. '+link('See pricing','/estimate/')+' '+link('What the owner app does','/#owner-app')+'</p>'
 page('/services/','Yacht Management Services in Fort Lauderdale | Las Olas','Explore yacht maintenance, interior and exterior care, project oversight, captain and crew, concierge and hurricane planning with Las Olas Yacht Management.',inner_hero('The details, connected','One yacht.<br><em>Every consideration.</em>','Seven areas of care. One considered approach to your yacht, your schedule, and your next day on the water.',[('Services',None)])+'<section class="content-section"><div class="wrap">'+catalog_note+service_cards(True,heading=2)+'</div></section>'+process()+cta())
@@ -433,12 +407,12 @@ WALK_STEPS = [
     {
         'id': 'pricing',
         'num': '02',
-        'title': 'Three packages, priced by the foot',
+        'title': 'A budgetary estimate',
         'why': 'The fee follows the yacht.',
-        'body': 'Basic management is one program in three packages: $50, $60, and $70 per foot. Each package lists the system-check hours, the washdowns, and a visit report sent to the owner.',
+        'body': 'Open the estimate and enter a length. The monthly total appears here, marked as a budgetary estimate. Nothing is sent.',
         'links': [('/estimate/', 'See pricing')],
         'image': 'pricing.webp',
-        'alt': 'Three packages on the homepage, with pricing on the estimate.',
+        'alt': 'The vessel estimate, with the monthly total.',
     },
     {
         'id': 'estimate',
