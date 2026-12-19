@@ -84,8 +84,6 @@ html{scroll-padding-top:84px}.site-header{position:fixed;transition:height .25s,
 .bracket-chip.is-current .chip-state,.bracket-card.is-current .chip-state{display:block}
 .bracket-card.is-current{border-color:var(--ink);background:#e7e5dc;box-shadow:inset 0 0 0 1px var(--ink)}
 .draft-mark{font-family:var(--sans);font-size:.62em;letter-spacing:.14em;text-transform:uppercase;color:#77613e;margin-left:.35em;font-weight:500}
-.draft-ribbon{display:flex;justify-content:space-between;gap:18px;align-items:baseline;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:0 0 28px;font-size:14px}
-.draft-ribbon a{border-bottom:1px solid var(--gold);padding-bottom:2px}
 .edge-rule{max-width:740px;margin-top:18px;font-size:15px}
 .owner-caption{display:block;margin-top:8px;font-size:13px;letter-spacing:.03em;color:#d5e0db}
 .owner-grid .owner-caption{color:var(--muted)}
@@ -251,7 +249,6 @@ html:has(body.page-estimate){scroll-padding-top:var(--site-header-clearance,132p
 .app-card{min-width:0;padding-top:16px;border-top:1px solid var(--line)}
 .app-card h3{margin-bottom:8px;font-size:clamp(26px,2vw,32px)}
 .app-card p{font-size:14px;line-height:1.5;color:var(--muted)}
-.preview-note{max-width:68ch;margin-top:22px;font-size:14px;color:var(--muted)}
 .owner-bio{margin-top:12px;font-size:15px;line-height:1.55}
 .owner-credentials{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
 .owner-credentials li{font-size:14px;line-height:1.45}

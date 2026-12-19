@@ -27,6 +27,8 @@ test('the walkthrough is unlisted, self-contained, and keeps notes locally', asy
   await expect(page.locator('nav[aria-label="Main navigation"]')).not.toContainText(/walkthrough/i);
   await expect(page.locator('nav[aria-label="Mobile navigation"]')).not.toContainText(/walkthrough/i);
   await expect(page.locator('footer')).not.toContainText(/walkthrough/i);
+  const sitemap = await page.request.get('sitemap.xml');
+  expect(await sitemap.text()).not.toMatch(/walkthrough/);
 
   const hrefs = await page.locator('a.walk-open').evaluateAll(links => links.map(link => link.href));
   expect(hrefs).toHaveLength(9);
