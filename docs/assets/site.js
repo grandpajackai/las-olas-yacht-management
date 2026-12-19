@@ -509,7 +509,6 @@
       } else {
         lines.push('Result: ' + result.message);
       }
-      lines.push('', 'Working figures for this conversation.');
       return lines.join('\n');
     }
 

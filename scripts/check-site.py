@@ -268,7 +268,7 @@ class Audit:
                     continue  # SVG filters in CSS reference the document in which the rule is used.
                 self.target(raw, source_url, file)
         expected_sitemap = {self.page_url(file) for file in self.pages
-                            if file not in {self.docs / "404.html", self.docs / "404/index.html", self.docs / "pricing" / "index.html"}}
+                            if file not in {self.docs / "404.html", self.docs / "404/index.html", self.docs / "pricing" / "index.html", self.docs / "walkthrough" / "index.html"}}
         try:
             sitemap = ET.parse(self.docs / "sitemap.xml")
             locations = [element.text or "" for element in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]

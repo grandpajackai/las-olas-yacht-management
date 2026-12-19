@@ -44,11 +44,20 @@ test('generated pages stay noindex and do not name the retired tiers', () => {
     const html = readFileSync(file, 'utf8');
     assert.match(html, /name="robots" content="noindex/, file);
     const copy = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\s(?:href|src|content)="[^"]*"/gi, '');
-    const patterns = file.endsWith(`${join('walkthrough', 'index.html')}`)
+    const isWalkthrough = file.endsWith(`${join('walkthrough', 'index.html')}`);
+    const patterns = isWalkthrough
       ? banned.filter(pattern => pattern.source !== 'brandon')
       : banned;
     for (const pattern of patterns) assert.doesNotMatch(copy, pattern, file);
     assert.doesNotMatch(copy, /\bmechanic\b/i, file);
+    if (!isWalkthrough) {
+      assert.doesNotMatch(copy, /for this conversation/i, file);
+      assert.doesNotMatch(copy, /sample records/i, file);
+      assert.doesNotMatch(copy, /Open the preview/i, file);
+      assert.doesNotMatch(copy, /preview with sample/i, file);
+      assert.doesNotMatch(html, /href="[^"]*walkthrough/i, file);
+      assert.doesNotMatch(html, /href="https:\/\/app\.lasolasym\.com\/"/, file);
+    }
   }
   const robots = readFileSync(join(root, 'docs', 'robots.txt'), 'utf8');
   assert.doesNotMatch(robots, /Sitemap:/i);
@@ -57,11 +66,12 @@ test('generated pages stay noindex and do not name the retired tiers', () => {
   const home = readFileSync(join(root, 'docs', 'index.html'), 'utf8');
   assert.match(home, /rel="canonical" href="https:\/\/lasolasym\.com\/"/);
   assert.match(home, /property="og:url" content="https:\/\/lasolasym\.com\/"/);
-  assert.match(home, /href="https:\/\/app\.lasolasym\.com\/"/);
+  assert.doesNotMatch(home, /href="https:\/\/app\.lasolasym\.com\/"/);
   assert.doesNotMatch(home, /las-olas-yacht-management/);
   const sitemap = readFileSync(join(root, 'docs', 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /<loc>https:\/\/lasolasym\.com\/</);
   assert.doesNotMatch(sitemap, /github\.io/);
+  assert.doesNotMatch(sitemap, /walkthrough/);
   const pricing = readFileSync(join(root, 'docs', 'pricing', 'index.html'), 'utf8');
   assert.match(pricing, /http-equiv="refresh" content="0;url=\/estimate\/"/);
   assert.match(pricing, /rel="canonical" href="https:\/\/lasolasym\.com\/estimate\/"/);
