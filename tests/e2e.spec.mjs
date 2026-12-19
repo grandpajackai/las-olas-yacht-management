@@ -59,7 +59,7 @@ test('home, about, and pricing tell one program and name the owners', async ({ p
   await expect(page.locator('#owners')).not.toContainText('since 2018');
   await expect(page.locator('#owners img[src*="jake-marcusky"]')).toBeVisible();
   await expect(page.locator('#owners img[src*="nelson-pastor"]')).toBeVisible();
-  await expect(page.locator('#owners img[src*="nelson-pastor"]')).toHaveAttribute('alt', /pink shirt on a boat/);
+  await expect(page.locator('#owners img[src*="nelson-pastor"]')).toHaveAttribute('alt', /Las Olas Yacht Management polo/);
   await expect(page.locator('#owner-app')).toContainText('preview with sample records');
   await expect(page.locator('#owner-app')).toContainText('Your plan');
   await expect(page.locator('.package-card')).toHaveCount(0);
